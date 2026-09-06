@@ -1,6 +1,7 @@
 ---
 import Seo from '@components/ui/Seo.astro';
 import { ClientRouter } from 'astro:transitions';
+import { SITE } from '@/consts';
 
 interface Props {
   title?: string;
@@ -18,3 +19,18 @@ const { ...seo } = Astro.props;
 <meta name="author" content="iindev" />
 <Seo {...seo} />
 <ClientRouter />
+{SITE.analytics.enabled && (
+  <>
+    <script is:inline>
+      window.plausible = window.plausible || function () {
+        (window.plausible.q = window.plausible.q || []).push(arguments);
+      };
+    </script>
+    <script
+      is:inline
+      defer
+      data-domain={SITE.analytics.domain}
+      src={`${SITE.analytics.endpoint}/js/script.manual.js`}
+    ></script>
+  </>
+)}

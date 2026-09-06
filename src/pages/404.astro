@@ -13,4 +13,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
       </p>
     </div>
   </section>
+  <script is:inline>
+    window.plausible && window.plausible('404', { props: { path: window.location.pathname } });
+  </script>
 </BaseLayout>

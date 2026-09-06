@@ -10,6 +10,8 @@ let cycleTimeout: number | null = null;
 let scrollTriggers: ScrollTrigger[] = [];
 let headerScrollHandler: (() => void) | null = null;
 
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function cycleSuffix() {
   if (!cycling) return;
   const el = document.getElementById('heroPreSuffix');
@@ -28,6 +30,8 @@ function cycleSuffix() {
 export function initHeroAnimations() {
   const header = document.getElementById('header');
   if (!header) return;
+
+  if (prefersReducedMotion()) return;
 
   if (cycleTimeout) clearTimeout(cycleTimeout);
   suffixIndex = 0;
@@ -270,6 +274,10 @@ export function killScrollTriggers() {
 
 export function initScrollAnimations() {
   killScrollTriggers();
+  if (prefersReducedMotion()) {
+    ScrollTrigger.refresh();
+    return;
+  }
   initWork();
   initAbout();
   initServices();

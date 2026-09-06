@@ -28,7 +28,7 @@ export interface Project {
 export const lendosProjects: LendosProject[] = [
   {
     name: 'YHYAQ Danang',
-    url: 'https://iindev-solutions.github.io/yhyaq-danang/',
+    url: 'https://yhyaq-danang.online/',
     desc: 'Ысыах в Дананге - туристический лендинг',
     image: '/assets/works/yhyaq-danang.png',
   },
@@ -61,7 +61,7 @@ export const projects: Project[] = [
     label: 'lendos',
     accentLabel: 'iindev',
     title: 'iindev lendos',
-    desc: 'От 30К за лендинг - норма рынка. Мы сломали формат. Делаем сайт из ваших данных, даём демо, вы сами называете цену. Никаких обязательств до результата.',
+    desc: 'От 30К за лендинг - норма рынка. Мы делаем наоборот. Сайт из ваших данных, демо до старта, цену называете вы. Никаких обязательств до результата.',
     philosophy: [
       'Студии берут предоплату за обещание. Мы берём оплату за результат.',
       'Сначала делаем. Потом вы решаете, сколько это стоит. Если не стоит - не платите.',
@@ -81,7 +81,7 @@ export const projects: Project[] = [
     ctaText: 'Смотреть работы',
     mockup: true,
     badge: 'Live',
-    sublabel: 'Лендинг. Любой прайс.',
+    sublabel: 'Лендинг. Платите сколько решите.',
   },
   {
     id: 'sakha',

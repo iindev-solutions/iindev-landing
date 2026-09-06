@@ -4,11 +4,9 @@ const LENGTH = 25;
 const SIZE = 4;
 const LERP = 0.4;
 
-let rafId: number | null = null;
 let points: { x: number; y: number }[] = [];
 let mouse = { x: 0, y: 0 };
 let active = false;
-let cleanup: (() => void) | null = null;
 type QuickToFn = ReturnType<typeof gsap.quickTo>;
 let dotXTo: QuickToFn | null = null;
 let dotYTo: QuickToFn | null = null;
@@ -19,17 +17,6 @@ const hoverSelector =
 const alphaCache: string[] = [];
 for (let i = 0; i < LENGTH; i++) {
   alphaCache[i] = `rgba(94,234,212,${((1 - i / LENGTH) * 0.9).toFixed(3)})`;
-}
-
-function teardown() {
-  if (rafId !== null) cancelAnimationFrame(rafId);
-  if (cleanup) cleanup();
-  rafId = null;
-  cleanup = null;
-  active = false;
-  points = [];
-  dotXTo = null;
-  dotYTo = null;
 }
 
 function init() {
@@ -91,15 +78,6 @@ function init() {
   document.documentElement.addEventListener('mouseenter', onEnter);
   window.addEventListener('resize', resize);
 
-  cleanup = () => {
-    document.removeEventListener('mousemove', onMove);
-    document.removeEventListener('mouseover', onOver);
-    document.removeEventListener('mouseout', onOut);
-    document.documentElement.removeEventListener('mouseleave', onLeave);
-    document.documentElement.removeEventListener('mouseenter', onEnter);
-    window.removeEventListener('resize', resize);
-  };
-
   function render() {
     ctx!.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
@@ -126,21 +104,11 @@ function init() {
       ctx!.stroke();
     }
 
-    rafId = requestAnimationFrame(render);
+    requestAnimationFrame(render);
   }
   render();
 }
 
 export function initCursor() {
   init();
-}
-
-export function killCursor() {
-  teardown();
-  const canvas = document.getElementById('cursorCanvas') as HTMLCanvasElement | null;
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    ctx?.setTransform(1, 0, 0, 1, 0, 0);
-    ctx?.clearRect(0, 0, canvas.width, canvas.height);
-  }
 }

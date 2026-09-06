@@ -28,6 +28,8 @@ public/
 
 **Path aliases** (tsconfig): `@/*` -> `src/*`, `@components/*`, `@layouts/*`, `@scripts/*`, `@styles/*`
 
+**Analytics:** Plausible (script.manual.js, pageview шлётся на `astro:page-load` из BaseLayout). Конфиг в `SITE.analytics` (consts.ts): для self-host заменить `endpoint` на свой домен. События: `Brief Submit` (brief.astro), `Telegram Click` (BaseLayout), `404` (404.astro). Цели (goals) создаются в дашборде Plausible. Sitemap исключает noindex-страницы (`/legal/`, `/brief/`).
+
 **TS quirk:** `verbatimModuleSyntax: true` — must use `import type` for type-only imports.
 
 **GSAP imports:** `import { gsap } from 'gsap'` / `import { ScrollTrigger } from 'gsap/ScrollTrigger'`. Register in each script: `gsap.registerPlugin(ScrollTrigger)`.

@@ -8,7 +8,11 @@ export default defineConfig({
   build: {
     inlineStylesheets: 'auto',
   },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !page.includes('/legal/') && !page.includes('/brief/'),
+    }),
+  ],
   vite: {
     build: {
       cssCodeSplit: true,

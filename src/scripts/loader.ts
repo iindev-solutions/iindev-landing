@@ -32,7 +32,6 @@ function runHeroLoader(done: () => void) {
 }
 
 function showContent() {
-  document.documentElement.classList.remove('skip-loader');
   document.body.classList.remove('is-loading');
   document.body.removeAttribute('aria-busy');
   document.body.style.overflow = '';

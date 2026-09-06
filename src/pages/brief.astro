@@ -31,12 +31,16 @@ import { SITE } from '@/consts';
             <div class="brief-field">
               <input type="text" class="brief-input" id="brief-name" name="name" placeholder=" " required autocomplete="name" />
               <label class="brief-label" for="brief-name">Имя или компания</label>
-              <span class="brief-error" id="brief-error-name"></span>
+              <span class="brief-error" id="brief-error-name" aria-live="polite"></span>
             </div>
             <div class="brief-field">
-              <input type="text" class="brief-input" id="brief-contact" name="contact" placeholder=" " required />
+              <input type="text" class="brief-input" id="brief-contact" name="contact" placeholder=" " required autocomplete="tel" />
               <label class="brief-label" for="brief-contact">Telegram или телефон</label>
-              <span class="brief-error" id="brief-error-contact"></span>
+              <span class="brief-error" id="brief-error-contact" aria-live="polite"></span>
+            </div>
+            <div class="brief-field brief-hp" aria-hidden="true">
+              <input type="text" class="brief-input" id="brief-hp" name="company" placeholder=" " tabindex="-1" autocomplete="off" />
+              <label class="brief-label" for="brief-hp">Не заполняйте это поле</label>
             </div>
           </div>
         </div>
@@ -167,6 +171,7 @@ import { SITE } from '@/consts';
 
       const name = document.getElementById('brief-name').value.trim();
       const contact = document.getElementById('brief-contact').value.trim();
+      const hp = document.getElementById('brief-hp').value.trim();
       const type = document.getElementById('brief-type').value;
       const budget = document.getElementById('brief-budget').value;
       const msg = document.getElementById('brief-msg').value.trim();
@@ -174,6 +179,11 @@ import { SITE } from '@/consts';
 
       nextBtn.disabled = true;
       nextBtn.textContent = 'Отправка...';
+
+      if (hp) {
+        showSuccess();
+        return;
+      }
 
       try {
         const r = await fetch(gasUrl, {
@@ -183,12 +193,8 @@ import { SITE } from '@/consts';
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const result = await r.json();
         if (result && result.success) {
-          form.style.display = 'none';
-          successEl.style.display = 'block';
-          document.querySelector('.brief-nav').style.display = 'none';
-          progressBar.style.width = '100%';
-          stepCurrent.textContent = '0' + totalSteps;
-          if (window.__iindev?.showToast) window.__iindev.showToast('Бриф отправлен!');
+          showSuccess();
+          window.plausible && window.plausible('Brief Submit');
         } else {
           throw new Error(result?.error || 'Unknown');
         }
@@ -199,6 +205,15 @@ import { SITE } from '@/consts';
         alert('Ошибка отправки. Напишите в Telegram: @iindev');
       }
     });
+
+    function showSuccess() {
+      form.style.display = 'none';
+      successEl.style.display = 'block';
+      document.querySelector('.brief-nav').style.display = 'none';
+      progressBar.style.width = '100%';
+      stepCurrent.textContent = '0' + totalSteps;
+      if (window.__iindev?.showToast) window.__iindev.showToast('Бриф отправлен!');
+    }
 
     backBtn.addEventListener('click', () => {
       if (current > 0) {

@@ -54,6 +54,7 @@ const imageUrl = new URL(image, Astro.site).toString();
   url: SITE.url,
   logo: new URL(SITE.logo, Astro.site).toString(),
   description: SITE.description,
+  areaServed: 'Worldwide',
   address: { '@type': 'PostalAddress', addressLocality: 'Якутск', addressCountry: 'RU' },
   contactPoint: {
     '@type': 'ContactPoint',

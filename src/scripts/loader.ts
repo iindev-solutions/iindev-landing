@@ -8,6 +8,14 @@ const isHome = () => {
 let initialized = false;
 let onReady: (() => void) | null = null;
 
+const LOADER_SEEN_KEY = 'iindevLoaderSeen';
+
+function markLoaderSeen() {
+  try {
+    localStorage.setItem(LOADER_SEEN_KEY, String(Date.now()));
+  } catch {}
+}
+
 function runHeroLoader(done: () => void) {
   const loader = document.getElementById('heroLoader');
   if (!loader) return done();
@@ -48,7 +56,8 @@ export function initLoader(callback: () => void) {
     return;
   }
 
-  if (isHome()) {
+  if (isHome() && !document.documentElement.classList.contains('loader-skip')) {
+    markLoaderSeen();
     runHeroLoader(showContent);
   } else {
     showContent();

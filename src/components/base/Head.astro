@@ -17,6 +17,14 @@ const { ...seo } = Astro.props;
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="author" content="iindev" />
+<script is:inline>
+  try {
+    var seen = parseInt(localStorage.getItem('iindevLoaderSeen') || '', 10);
+    if (seen && Date.now() - seen < 7 * 24 * 60 * 60 * 1000) {
+      document.documentElement.classList.add('loader-skip');
+    }
+  } catch (e) {}
+</script>
 <Seo {...seo} />
 <ClientRouter />
 {SITE.analytics.enabled && (

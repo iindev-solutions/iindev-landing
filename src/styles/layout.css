@@ -39,6 +39,10 @@ body.is-loading #heroLoader {
   display: flex;
 }
 
+html.loader-skip #heroLoader {
+  display: none;
+}
+
 .loader-word {
   display: flex;
   gap: 0.02em;

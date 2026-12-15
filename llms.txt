@@ -17,8 +17,6 @@
 - [Water House](https://iindev.xyz/works/water-house/): сайт сауны с уличным бассейном, джакузи и тремя залами. Бронь и подарочные сертификаты.
 - [Cothai](https://iindev.xyz/works/cothai/): сайт тайского массажа и СПА. Прайс из 44 позиций, две языковые версии.
 - [YHYAQ Danang](https://iindev.xyz/works/yhyaq-danang/): лендинг этнофестиваля Ысыах в Дананге, Вьетнам.
-- [Autobaron](https://iindev.xyz/works/autobaron/): сайт подбора автомобилей из Японии, Китая и Кореи.
-- [meinekiene](https://iindev.xyz/works/mienekiene/): портфолио фотографа.
 - [Алфавит Новгородова](https://iindev.xyz/works/sakha-alphabet/): транслитератор якутского языка из кириллицы в латиницу 1917 года.
 
 ## Решения по отраслям

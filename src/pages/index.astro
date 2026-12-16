@@ -4,10 +4,22 @@ import Work from '@components/sections/Work.astro';
 import About from '@components/sections/About.astro';
 import Services from '@components/sections/Services.astro';
 import Process from '@components/sections/Process.astro';
+import LocalSeo from '@components/sections/LocalSeo.astro';
+import Faq from '@components/sections/Faq.astro';
 import Cta from '@components/sections/Cta.astro';
+import { homeFaq } from '@/data/faq';
+
+const faqJsonLd = {
+  '@type': 'FAQPage',
+  mainEntity: homeFaq.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={faqJsonLd}>
   <section class="hero" id="hero">
     <div class="hero-ambient">
       <div class="hero-orb hero-orb-1"></div>
@@ -17,23 +29,28 @@ import Cta from '@components/sections/Cta.astro';
     <div class="l-wrapper">
       <div class="hero-inner">
         <div class="hero-left">
-          <div class="hero-pre" id="heroPre">
-            <span class="hero-pre-base">iind</span><span class="hero-pre-suffix" id="heroPreSuffix">iinda</span>
-          </div>
+          <div class="hero-pre" id="heroPre"><span class="hero-pre-base">iind</span><span class="hero-pre-suffix" id="heroPreSuffix">iinda</span></div>
           <h1 class="hero-title">
-            <span class="hero-line-wrap"><span class="hero-line">Месяцы на сайт?</span></span>
-            <span class="hero-line-wrap"><span class="hero-line hero-line-accent">У нас - две недели</span></span>
-            <span class="hero-line-wrap"><span class="hero-line hero-line-accent">А иногда - дни</span></span>
+            <span class="hero-line-wrap"><span class="hero-line">Разработка сайтов</span></span>
+            <span class="hero-line-wrap"><span class="hero-line hero-line-accent">и автоматизация</span></span>
           </h1>
+          <ul class="hero-facts">
+            <li>Смета в договоре</li>
+            <li>Код и доступы - ваши</li>
+            <li>Работаем удалённо</li>
+          </ul>
         </div>
         <div class="hero-right">
           <p class="hero-desc">
-            AI делает рутину, люди отвечают за результат.
-            Поэтому сроки короче студийных в разы. И цена - тоже.
+            Лендинг на готовом дизайне - 5 000-10 000 ₽, индивидуальный - от 15 000 ₽.
+            Смету и сроки фиксируем до старта, код и доступы остаются вам.
           </p>
-          <a href="#contact" class="btn-primary">
-            Получить оценку за 24ч <span class="btn-arrow">↗</span>
-          </a>
+          <div class="hero-actions">
+            <a href="/brief" class="btn-primary">
+              Рассчитать проект <span class="btn-arrow">↗</span>
+            </a>
+            <a href="/works/" class="hero-secondary">Смотреть работы</a>
+          </div>
         </div>
       </div>
     </div>
@@ -43,6 +60,8 @@ import Cta from '@components/sections/Cta.astro';
   <About />
   <Services />
   <Process />
+  <LocalSeo />
+  <Faq />
   <Cta />
 
   <div id="heroLoader" slot="hero-loader" class="hero-loader" aria-hidden="true">

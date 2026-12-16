@@ -1,0 +1,182 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { services } from '@/data/services';
+import { articles } from '@/data/articles';
+import type { Service } from '@/data/services';
+import { SITE } from '@/consts';
+
+export function getStaticPaths() {
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const serviceUrl = new URL(`/services/${service.slug}/`, Astro.site).toString();
+const otherServices = services.filter((item) => item.slug !== service.slug);
+
+const jsonLd = [
+  {
+    '@type': 'Service',
+    name: service.h1,
+    description: service.metaDescription,
+    serviceType: service.title,
+    provider: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: SITE.url,
+    },
+    areaServed: { '@type': 'Country', name: 'Россия' },
+    url: serviceUrl,
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: service.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Главная',
+        item: new URL('/', Astro.site).toString(),
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Услуги',
+        item: new URL('/services/', Astro.site).toString(),
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: service.h1,
+        item: serviceUrl,
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout title={service.metaTitle} description={service.metaDescription} jsonLd={jsonLd}>
+  <section class="service-hero">
+    <div class="l-wrapper">
+      <nav class="service-breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span>/</span>
+        <a href="/services/">Услуги</a>
+        <span>/</span>
+        <span aria-current="page">{service.title}</span>
+      </nav>
+      <span class="service-label">Услуга {service.num}</span>
+      <h1 class="service-title">{service.h1}</h1>
+      <p class="service-lead">{service.lead}</p>
+      <div class="service-actions">
+        <a href="/brief" class="btn-primary">Рассчитать проект <span class="btn-arrow">↗</span></a>
+        <a href={SITE.telegram} target="_blank" rel="noopener" class="service-ghost">Написать в Telegram</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section service-facts-section">
+    <div class="l-wrapper">
+      <dl class="service-facts">
+        {service.facts.map((fact) => (
+          <div class="service-fact">
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper service-intro">
+      {service.intro.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper service-two-col">
+      <div>
+        <h2 class="service-section-title">Что входит</h2>
+        <ul class="service-list">
+          {service.includes.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="service-section-title">Как работаем</h2>
+        <div class="service-steps">
+          {service.steps.map((step, index) => (
+            <div class="service-step">
+              <span class="service-step-num">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper service-price">
+      <h2 class="service-section-title">Стоимость и сроки</h2>
+      <p>{service.priceNote}</p>
+      <a href="/brief" class="cta-btn">Заполнить бриф <span class="cta-btn-arrow">→</span></a>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper">
+      <h2 class="service-section-title">Частые вопросы</h2>
+      <div class="faq-list">
+        {service.faq.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper">
+      <h2 class="service-section-title">Полезное</h2>
+      <div class="service-links">
+        {articles.map((item) => (
+          <a href={`/blog/${item.slug}/`} class="service-link">{item.title} ↗</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper">
+      <h2 class="service-section-title">Другие услуги</h2>
+      <div class="service-links">
+        {otherServices.map((item) => (
+          <a href={`/services/${item.slug}/`} class="service-link">{item.title} ↗</a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

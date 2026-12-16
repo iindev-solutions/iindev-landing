@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { solutions } from '@/data/solutions';
+
+const jsonLd = {
+  '@type': 'CollectionPage',
+  name: 'Отраслевые решения iindev',
+  url: new URL('/solutions/', Astro.site).toString(),
+  hasPart: solutions.map((item) => ({
+    '@type': 'Service',
+    name: item.title,
+    url: new URL(`/solutions/${item.slug}/`, Astro.site).toString(),
+  })),
+};
+---
+
+<BaseLayout
+  title="Сайты для отраслей: автошкола, кофейня, сауна, СПА, авто - iindev"
+  description="Готовые решения под отрасль: что писать на сайте, что спрашивают клиенты. Кейс по каждой отрасли. Лендинг 5 000-10 000 ₽, индивидуальный от 15 000 ₽."
+  jsonLd={jsonLd}
+>
+  <section class="works-hero">
+    <div class="l-wrapper">
+      <span class="works-label">Решения</span>
+      <div class="works-head">
+        <h1 class="works-title">Сайты для отраслей</h1>
+      </div>
+      <p class="works-desc">
+        Под каждый тип бизнеса свои вопросы: у автошколы про маткапитал, у сауны про бронь.
+        Собрали, что писать на сайте и что уже сделали в реальном кейсе.
+      </p>
+    </div>
+  </section>
+
+  <section class="works-index">
+    <div class="l-wrapper">
+      <div class="solutions-grid">
+        {solutions.map((item) => (
+          <a href={`/solutions/${item.slug}/`} class="solution-card">
+            <span class="solution-card-title">{item.title}</span>
+            <span class="solution-card-text">{item.caseLine}</span>
+            <span class="solution-card-link">Разобрать свою задачу <span>↗</span></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

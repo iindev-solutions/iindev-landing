@@ -1,0 +1,149 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@/consts';
+import { services } from '@/data/services';
+import { works } from '@/data/works';
+
+const jsonLd = [
+  {
+    '@type': 'AboutPage',
+    name: 'О iindev',
+    url: new URL('/about/', Astro.site).toString(),
+    mainEntity: { '@id': `${SITE.url}/#organization` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'О нас', item: new URL('/about/', Astro.site).toString() },
+    ],
+  },
+];
+
+const principles = [
+  {
+    title: 'Работаем напрямую',
+    text: 'Задачу обсуждаете с тем, кто делает проект. Без менеджеров, пересказов ТЗ и согласований через посредников.',
+  },
+  {
+    title: 'Код и доступы - ваши',
+    text: 'После запуска передаём исходники, домен, хостинг и аналитику. Проект не привязан к нашей инфраструктуре.',
+  },
+  {
+    title: 'Смета и сроки',
+    text: 'Цену и срок фиксируем в договоре до старта. В процессе стоимость не меняется - это наша зона ответственности.',
+  },
+  {
+    title: 'Сначала прототип',
+    text: 'Показываем прототип до начала разработки. Правки на этом этапе дешевле, чем переделка готового сайта.',
+  },
+];
+
+const stack = [
+  { title: 'Сайты', items: ['Битрикс', 'WordPress', 'Тильда', 'Свой код'] },
+  { title: 'Автоматизация', items: ['CRM', '1С', 'Telegram', 'API-интеграции'] },
+  { title: 'AI и данные', items: ['AI-ассистенты', 'Сценарии автоматизации', 'Аналитика'] },
+];
+---
+
+<BaseLayout
+  title="О iindev - разработка сайтов и автоматизация"
+  description="iindev - 6+ лет в разработке. Сайты, автоматизация, Telegram-боты и SEO. Смета до старта, код и доступы остаются вам. Работаем удалённо."
+  jsonLd={jsonLd}
+>
+  <section class="service-hero">
+    <div class="l-wrapper">
+      <nav class="service-breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span>/</span>
+        <span aria-current="page">О нас</span>
+      </nav>
+      <span class="service-label">О нас</span>
+      <h1 class="service-title">Сайт делает тот, с кем вы говорите</h1>
+      <p class="service-lead">
+        Работаем удалённо с клиентами из России и других стран. За каждый проект отвечает
+        тот, кто его делает: без менеджеров, посредников и согласований через третьи руки.
+      </p>
+      <div class="service-actions">
+        <a href="/brief" class="btn-primary">Рассчитать проект <span class="btn-arrow">↗</span></a>
+        <a href="/works/" class="service-ghost">Посмотреть работы</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper">
+      <h2 class="service-section-title">Как мы работаем</h2>
+      <div class="principles">
+        {principles.map((item, index) => (
+          <div class="principle">
+            <span class="principle-num">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper">
+      <h2 class="service-section-title">С чем работаем</h2>
+      <div class="stack-grid">
+        {stack.map((group) => (
+          <div class="stack-group">
+            <h3>{group.title}</h3>
+            <ul>
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper">
+      <h2 class="service-section-title">Что мы делаем</h2>
+      <div class="service-links">
+        {services.map((service) => (
+          <a href={`/services/${service.slug}/`} class="service-link">{service.title} ↗</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper">
+      <h2 class="service-section-title">Работы</h2>
+      <div class="service-links">
+        {works.map((work) => (
+          <a href={`/works/${work.slug}/`} class="service-link">{work.title} ↗</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper service-two-col">
+      <div>
+        <h2 class="service-section-title">Формат работы</h2>
+        <p class="case-text">
+          Работаем удалённо: созвон, прототип и сдача проекта идут онлайн.
+          Приезжать никуда не нужно, условия сотрудничества фиксируем в договоре.
+          Нужна встреча лично - договоримся отдельно.
+        </p>
+      </div>
+      <div>
+        <h2 class="service-section-title">Связаться</h2>
+        <ul class="service-list">
+          <li>Telegram: <a href={SITE.telegram} target="_blank" rel="noopener">@iindev</a></li>
+          <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li>Отвечаем в течение дня</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

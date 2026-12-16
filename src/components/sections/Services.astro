@@ -1,30 +1,5 @@
 ---
-const cards = [
-  {
-    num: '01',
-    title: 'Веб-разработка',
-    text: 'Лендинги, корпоративные сайты, магазины. AI-ускорение дает сроки в 2-4 недели без потери качества.',
-    list: ['Лендинги и промо', 'Корпоративные сайты', 'Интернет-магазины', 'Битрикс · WordPress · Тильда'],
-  },
-  {
-    num: '02',
-    title: 'AI и автоматизация',
-    text: 'Интеграция AI-ассистентов, сценарии автоматизации, CRM-настройки. Рутину делают машины, ваша команда - дело.',
-    list: ['AI-ассистенты', 'CRM-автоматизация', 'Роботизация процессов', 'Интеграции с 1С'],
-  },
-  {
-    num: '03',
-    title: 'SEO и аналитика',
-    text: 'Скорость, структура, контент. Техническая база, на которой сайт растёт в поиске.',
-    list: ['Технический SEO-аудит', 'Семантическое ядро', 'Контент-стратегия', 'Яндекс · Google аналитика'],
-  },
-  {
-    num: '04',
-    title: 'Telegram боты',
-    text: 'Боты для продаж, поддержки, внутренних процессов. Mini Apps и интеграции с вашими системами.',
-    list: ['Боты продаж и поддержки', 'Mini Apps', 'Уведомления и рассылки', 'Интеграции с API'],
-  },
-];
+import { services } from '@/data/services';
 ---
 
 <section class="services" id="services" aria-labelledby="services-title">
@@ -38,20 +13,20 @@ const cards = [
     </div>
     <div class="services-track-wrapper">
       <div class="services-track">
-        {cards.map((c) => (
+        {services.map((c) => (
           <div class="services-card">
             <span class="services-card-ghost">{c.num}</span>
             <div class="services-card-content">
               <div>
                 <h3 class="services-card-title">{c.title}</h3>
-                <p class="services-card-text">{c.text}</p>
+                <p class="services-card-text">{c.cardText}</p>
                 <ul class="services-card-list">
-                  {c.list.map((item) => (
+                  {c.includes.slice(0, 4).map((item) => (
                     <li>{item}</li>
                   ))}
                 </ul>
               </div>
-              <a href="#contact" class="services-card-link">Обсудить проект <span class="services-card-arrow">↗</span></a>
+              <a href={`/services/${c.slug}/`} class="services-card-link">Подробнее об услуге <span class="services-card-arrow">↗</span></a>
             </div>
           </div>
         ))}

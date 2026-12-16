@@ -1,9 +1,9 @@
 ---
-const stats = [
-  { title: 'Опыт', num: '6', suffix: '+ лет', text: 'От госзаказов до стартапов.' },
-  { title: 'Проекты', num: '7', suffix: '+', text: 'Сайтов запущено и работает.' },
-  { title: 'Оценка', num: '24', suffix: 'ч', text: 'Узнаете сроки и стоимость за сутки.' },
-  { title: 'Стоимость', num: 'до 3x', suffix: ' дешевле', text: 'Студии за ту же задачу. AI сокращает сроки, сроки - цену.' },
+const points = [
+  { title: 'Формат', text: 'Работаем удалённо: созвон, прототип и сдача проекта идут онлайн. Город не важен, приезжать не нужно.' },
+  { title: 'Смета', text: 'Цену и сроки фиксируем в договоре до старта. В процессе стоимость не растёт.' },
+  { title: 'Код', text: 'Исходники, домен и доступы передаём вам. Сайт не привязан к нашему хостингу.' },
+  { title: 'Связь', text: 'Общаетесь напрямую с исполнителем, без менеджеров и согласований через посредников.' },
 ];
 
 const tech = ['Битрикс', 'Тильда', 'WordPress', '1С', 'Telegram', 'AI', 'Свой код'];
@@ -14,25 +14,26 @@ const tech = ['Битрикс', 'Тильда', 'WordPress', '1С', 'Telegram', 
     <div class="about-inner">
       <div class="about-left">
         <h2 class="about-title" id="about-title">
-          <span class="about-line">AI ускоряет. Человек решает.</span>
-          <span class="about-line">За каждым проектом - <span class="about-accent">живая команда</span>,</span>
-          <span class="about-line">а не промпт.</span>
+          <span class="about-line">Сайт делает тот,</span>
+          <span class="about-line"><span class="about-accent">с кем вы говорите</span>.</span>
         </h2>
+        <p class="about-text">
+          Обсуждаем задачу, собираем прототип, показываем его до разработки и запускаем.
+          Решения принимаются в переписке, без пересказов задачи через менеджера.
+        </p>
         <div class="about-tech">
           {tech.map((t) => (
             <span class="about-tech-pill">{t}</span>
           ))}
         </div>
+        <a href="/about/" class="about-more">Как мы работаем <span>↗</span></a>
       </div>
       <div class="about-right">
         <div class="about-grid">
-          {stats.map((s) => (
+          {points.map((p) => (
             <div class="about-stat">
-              <h3 class="about-stat-title">{s.title}</h3>
-              <span class="about-stat-num" data-count={s.num || undefined}>
-                {s.num ? s.num : ''}<span class="about-stat-suffix">{s.suffix}</span>
-              </span>
-              <p class="about-stat-text">{s.text}</p>
+              <h3 class="about-stat-title">{p.title}</h3>
+              <p class="about-stat-text">{p.text}</p>
             </div>
           ))}
         </div>

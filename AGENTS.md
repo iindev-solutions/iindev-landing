@@ -10,16 +10,16 @@ Astro 6 static site. `output: 'static'`, `trailingSlash: 'ignore'`. Integrations
 
 ```
 src/
-  pages/           index, brief, 404, works/lendos, legal/{terms,privacy,consent}
+  pages/           index, about, contacts, brief, 404, works/{index,[slug]}, services/{index,[slug]}, legal/{terms,privacy,consent}
   components/
-    base/          Cursor, Header, Head, Footer, Loader, MenuOverlay, Slideover
-    sections/      About, Cta, Process, Services, Work
+    base/          Cursor, Header, Head, Footer, Loader, MenuOverlay
+    sections/      About, Cta, Faq, LocalSeo, Process, Services, Work
     ui/            Seo
   scripts/         animations.ts, burger.ts, cursor.ts, loader.ts
-  styles/          global.css
+  styles/          global.css, seo.css
   layouts/         BaseLayout.astro
-  consts.ts        SITE config, NAV links
-  data/            projects.ts
+  consts.ts        SITE config (NAP, geo, hours, maps), NAV links
+  data/            faq.ts, services.ts, works.ts
 public/
   CNAME            iindev.xyz
   .nojekyll        
@@ -28,7 +28,11 @@ public/
 
 **Path aliases** (tsconfig): `@/*` -> `src/*`, `@components/*`, `@layouts/*`, `@scripts/*`, `@styles/*`
 
-**Analytics:** Plausible (script.manual.js, pageview шлётся на `astro:page-load` из BaseLayout). Конфиг в `SITE.analytics` (consts.ts): для self-host заменить `endpoint` на свой домен. События: `Brief Submit` (brief.astro), `Telegram Click` (BaseLayout), `404` (404.astro). Цели (goals) создаются в дашборде Plausible. Sitemap исключает noindex-страницы (`/legal/`, `/brief/`).
+**Analytics:** Plausible (script.manual.js, pageview шлётся на `astro:page-load` из BaseLayout). Конфиг в `SITE.analytics` (consts.ts): для self-host заменить `endpoint` на свой домен. События: `Brief Submit` (brief.astro), `Telegram Click` (BaseLayout), `404` (404.astro). Цели (goals) создаются в дашборде Plausible. Sitemap исключает noindex-страницы (`/legal/`, `/brief/`) и редирект `/works/lendos/`.
+
+**SEO:** главная - локальный хаб (`Веб-разработка в Якутске`), `/services/*` - услуги без гео, `/works/*` - кейсы, `/about/` - о компании, `/contacts/` - NAP и карта. JSON-LD: `Organization`, `ProfessionalService` (address, areaServed, hasOfferCatalog), `WebSite` глобально; `Service`, `FAQPage`, `BreadcrumbList`, `ContactPage`, `AboutPage`, `CollectionPage`, `CreativeWork` - на страницах. Данные услуг в `src/data/services.ts`, FAQ в `src/data/faq.ts`, кейсы и обложки в `src/data/works.ts` (`/works/[slug]/` собирается из массива, `featured` управляет подборкой на главной).
+
+**Local SEO:** NAP (адрес, каналы связи) хранится в `SITE` (consts.ts) и дублируется в футере, на `/contacts/` и в `ProfessionalService` schema. Выдуманные данные не публиковать: нет публичного адреса - значит нет `geo` в schema, нет подтверждённых часов - значит нет `openingHoursSpecification`. Гео-страницы других городов не делать: doorway pages без доменного авторитета. Только реальные кейсы в `works.ts` - без выдуманных дат и стека, факты проверять по живому сайту проекта.
 
 **TS quirk:** `verbatimModuleSyntax: true` — must use `import type` for type-only imports.
 

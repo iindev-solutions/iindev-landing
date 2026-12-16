@@ -1,0 +1,246 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { works } from '@/data/works';
+import { solutionByCase } from '@/data/solutions';
+import type { Work } from '@/data/works';
+import { services } from '@/data/services';
+
+export function getStaticPaths() {
+  return works.map((work) => ({
+    params: { slug: work.slug },
+    props: { work },
+  }));
+}
+
+interface Props {
+  work: Work;
+}
+
+const { work } = Astro.props;
+const caseUrl = new URL(`/works/${work.slug}/`, Astro.site).toString();
+const others = works.filter((item) => item.slug !== work.slug).slice(0, 2);
+const solution = solutionByCase(work.slug);
+
+const jsonLd = [
+  {
+    '@type': 'CreativeWork',
+    name: work.title,
+    description: work.tagline,
+    url: caseUrl,
+    image: new URL(work.cover, Astro.site).toString(),
+    creator: { '@type': 'Organization', name: 'iindev', url: 'https://iindev.xyz' },
+    keywords: work.stack,
+    inLanguage: 'ru-RU',
+    sameAs: work.url,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Работы', item: new URL('/works/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: work.title, item: caseUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`${work.title} - кейс iindev`}
+  description={`${work.tagline}. Задача, решение и результат проекта. Смотрите живой сайт.`}
+  image={work.cover}
+  jsonLd={jsonLd}
+>
+  <section class="case-hero">
+    <div class="l-wrapper">
+      <nav class="service-breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span>/</span>
+        <a href="/works/">Работы</a>
+        <span>/</span>
+        <span aria-current="page">{work.title}</span>
+      </nav>
+      <span class="case-label">{work.typeLabel}</span>
+      <h1 class="case-title">{work.title}</h1>
+      <p class="case-lead">{work.tagline}</p>
+      <div class="case-actions">
+        <a href={work.url} target="_blank" rel="noopener" class="btn-primary">{work.urlLabel} <span class="btn-arrow">↗</span></a>
+        <a href="/brief" class="case-ghost">Хочу такой же</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="l-wrapper">
+    <div class="case-cover">
+      <img
+        src={work.cover}
+        srcset={`${work.cover.replace('.webp', '-720.webp')} 720w, ${work.cover} 1440w`}
+        sizes="(max-width: 1200px) 100vw, 1180px"
+        alt={`${work.title} - ${work.tagline}`}
+        width={work.coverWidth}
+        height={work.coverHeight}
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+
+    <dl class="case-meta">
+      <div class="case-meta-item">
+        <dt>Клиент</dt>
+        <dd>{work.client}</dd>
+      </div>
+      <div class="case-meta-item">
+        <dt>Тип</dt>
+        <dd>{work.typeLabel}</dd>
+      </div>
+      <div class="case-meta-item">
+        <dt>Стек</dt>
+        <dd>{work.stack.join(', ')}</dd>
+      </div>
+      <div class="case-meta-item">
+        <dt>Сайт</dt>
+        <dd><a href={work.url} target="_blank" rel="noopener">{work.urlLabel} ↗</a></dd>
+      </div>
+    </dl>
+  </div>
+
+  <section class="case-section">
+    <div class="l-wrapper case-two-col">
+      <div>
+        <h2 class="case-section-title">Задача</h2>
+        <p class="case-text">{work.task}</p>
+        <h2 class="case-section-title case-title-gap">Результат</h2>
+        <p class="case-text case-text-accent">{work.result}</p>
+      </div>
+      <div>
+        <h2 class="case-section-title">Что сделали</h2>
+        <ul class="case-list">
+          {work.solution.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {work.modules && work.modules.length > 0 && (
+    <section class="case-section">
+      <div class="l-wrapper">
+        <h2 class="case-section-title">Что ещё внутри</h2>
+        <div class="case-modules">
+          {work.modules.map((module) => (
+            <article class="case-module">
+              <h3 class="case-module-title">{module.title}</h3>
+              <p class="case-module-text">{module.text}</p>
+              <ul class="case-list">
+                {module.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {work.shots && work.shots.length > 0 && (
+    <section class="case-section">
+      <div class="l-wrapper">
+        <h2 class="case-section-title">Скриншоты</h2>
+        <div class="case-shots">
+          {work.shots.map((shot) => (
+            <figure class="case-shot">
+              <button type="button" class="case-shot-open" data-shot={shot.src} data-caption={shot.caption ?? ''} aria-label={shot.alt}>
+                <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" />
+              </button>
+              {shot.caption && <figcaption>{shot.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <dialog class="shot-lightbox" id="shot-lightbox" aria-label="Просмотр скриншота">
+    <div class="shot-lightbox-inner">
+      <button type="button" class="shot-lightbox-close" aria-label="Закрыть">×</button>
+      <img class="shot-lightbox-img" src="" alt="" />
+      <p class="shot-lightbox-caption"></p>
+    </div>
+  </dialog>
+
+  <section class="case-cta">
+    <div class="l-wrapper">
+      <div class="case-cta-inner">
+        <h2 class="case-cta-title">Нужен такой же сайт?</h2>
+        <p class="case-cta-text">Расскажите задачу. Пришлём смету и сроки, без обязательств.</p>
+        <div class="case-actions">
+          <a href="/brief" class="btn-primary">Заполнить бриф <span class="btn-arrow">↗</span></a>
+          {solution ? (
+            <a href={`/solutions/${solution.slug}/`} class="case-ghost">{solution.title}</a>
+          ) : (
+            <a href="/works/" class="case-ghost">Все работы</a>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-next">
+    <div class="l-wrapper">
+      <h2 class="case-section-title">Другие работы</h2>
+      <div class="case-next-grid">
+        {others.map((item) => (
+          <a href={`/works/${item.slug}/`} class="case-next-card">
+            <span class="work-card-cover">
+              <img
+                src={item.cover}
+                srcset={`${item.cover.replace('.webp', '-720.webp')} 720w, ${item.cover} 1440w`}
+                sizes="(max-width: 768px) 100vw, 480px"
+                alt={`${item.title} - ${item.tagline}`}
+                width={item.coverWidth}
+                height={item.coverHeight}
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+            <span class="case-next-name">{item.title} <span>↗</span></span>
+          </a>
+        ))}
+      </div>
+      <div class="service-links case-services-links">
+        {services.map((service) => (
+          <a href={`/services/${service.slug}/`} class="service-link">{service.title} ↗</a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const initShotLightbox = () => {
+    const dialog = document.querySelector<HTMLDialogElement>('#shot-lightbox');
+    const image = dialog?.querySelector<HTMLImageElement>('.shot-lightbox-img');
+    const caption = dialog?.querySelector<HTMLElement>('.shot-lightbox-caption');
+    if (!dialog || !image || !caption || dialog.dataset.init) return;
+    dialog.dataset.init = '1';
+
+    document.querySelectorAll<HTMLElement>('.case-shot-open').forEach((button) => {
+      button.addEventListener('click', () => {
+        image.src = button.dataset.shot ?? '';
+        image.alt = button.getAttribute('aria-label') ?? '';
+        caption.textContent = button.dataset.caption ?? '';
+        caption.hidden = !button.dataset.caption;
+        dialog.showModal();
+      });
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.querySelector('.shot-lightbox-close')?.addEventListener('click', () => dialog.close());
+  };
+
+  document.addEventListener('astro:page-load', initShotLightbox);
+</script>
+

@@ -13,23 +13,26 @@ import { SITE } from '@/consts';
         <div class="footer-brand">
           <a href="/" class="footer-logo">iind<span class="ev">ev</span></a>
           <p class="footer-brand-desc">
-            Веб, AI, автоматизация. Быстрее студий,
-            без предоплат за обещания.
+            Сайты, Telegram-боты и автоматизация процессов.
+            Работаем удалённо с клиентами из России и других стран.
           </p>
         </div>
         <div class="footer-links">
           <div class="footer-links-col">
             <span class="footer-links-title">Услуги</span>
-            <a href="/#services" class="footer-link">Веб-разработка</a>
-            <a href="/#services" class="footer-link">AI и автоматизация</a>
-            <a href="/#services" class="footer-link">SEO</a>
-            <a href="/#services" class="footer-link">Telegram боты</a>
+            <a href="/services/web-development/" class="footer-link">Разработка сайтов</a>
+            <a href="/services/ai-automation/" class="footer-link">AI и автоматизация</a>
+            <a href="/services/telegram-bots/" class="footer-link">Telegram-боты</a>
+            <a href="/services/seo/" class="footer-link">SEO и аналитика</a>
           </div>
           <div class="footer-links-col">
             <span class="footer-links-title">Компания</span>
-            <a href="/#about" class="footer-link">О нас</a>
-            <a href="/#work" class="footer-link">Работы</a>
-            <a href="/#contact" class="footer-link">Контакты</a>
+            <a href="/about/" class="footer-link">О нас</a>
+            <a href="/works/" class="footer-link">Работы</a>
+            <a href="/blog/" class="footer-link">Блог</a>
+            <a href="/contacts/" class="footer-link">Контакты</a>
+            <a href="/#format" class="footer-link">Формат работы</a>
+            <a href="/#faq" class="footer-link">FAQ</a>
           </div>
           <div class="footer-links-col">
             <span class="footer-links-title">Связь</span>
@@ -46,6 +49,7 @@ import { SITE } from '@/consts';
       </div>
       <div class="footer-bottom">
         <span class="footer-copyright">&copy; <span class="year">{new Date().getFullYear()}</span> <span class="accent">iind</span>ev</span>
+        <span class="footer-nap">Удалённо · Россия и другие страны</span>
         <a href={`mailto:${SITE.email}`} class="footer-email">{SITE.email}</a>
       </div>
     </div>

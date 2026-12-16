@@ -1,13 +1,12 @@
 .brief-page {
   display: flex;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100dvh;
   padding-top: calc(4rem + 1px);
 }
 
 .brief-left {
   position: relative;
-  width: 45%;
+  width: 42%;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -31,11 +30,7 @@
 .brief-orb-1 {
   width: 400px;
   height: 400px;
-  background: radial-gradient(
-    circle,
-    rgba(94, 234, 212, 0.12) 0%,
-    transparent 70%
-  );
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.12) 0%, transparent 70%);
   top: 10%;
   left: -10%;
 }
@@ -43,11 +38,7 @@
 .brief-orb-2 {
   width: 300px;
   height: 300px;
-  background: radial-gradient(
-    circle,
-    rgba(15, 42, 40, 0.3) 0%,
-    transparent 70%
-  );
+  background: radial-gradient(circle, rgba(15, 42, 40, 0.3) 0%, transparent 70%);
   top: 50%;
   right: -5%;
 }
@@ -55,11 +46,7 @@
 .brief-orb-3 {
   width: 250px;
   height: 250px;
-  background: radial-gradient(
-    circle,
-    rgba(94, 234, 212, 0.08) 0%,
-    transparent 70%
-  );
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.08) 0%, transparent 70%);
   bottom: 10%;
   left: 30%;
 }
@@ -74,7 +61,7 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.85rem;
 }
 
 .brief-left-desc {
@@ -84,207 +71,221 @@
   max-width: 340px;
 }
 
-.brief-progress {
-  position: relative;
-  z-index: 1;
-  margin-top: 2.5rem;
-  height: 2px;
-  background: var(--border);
-  border-radius: 2px;
-  overflow: hidden;
+.brief-left-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 2rem;
 }
 
-.brief-progress-bar {
-  height: 100%;
+.brief-left-list li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.brief-left-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
   background: var(--accent);
-  border-radius: 2px;
-  width: 33.33%;
-  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .brief-right {
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   padding: 3rem 4rem;
-  overflow-y: auto;
 }
 
-.brief-step-counter {
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 2.5rem;
+.brief-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 560px;
+  width: 100%;
 }
 
-.brief-step {
-  display: none;
+.brief-field {
+  display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.brief-step-active {
-  display: flex;
-}
-
-.brief-step-label {
-  font-size: 0.6875rem;
+.brief-label {
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 0.25rem;
-}
-
-.brief-step-title {
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  margin-bottom: 0.25rem;
-}
-
-.brief-step-desc {
-  font-size: 0.9375rem;
   color: var(--text-muted);
-  line-height: 1.6;
-  margin-bottom: 2rem;
+  letter-spacing: 0.01em;
 }
 
-.brief-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.brief-field {
-  position: relative;
+.brief-optional {
+  color: rgba(255, 255, 255, 0.3);
+  font-weight: 400;
 }
 
 .brief-input {
   width: 100%;
-  padding: 1.25rem 0 0.5rem;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--border);
+  padding: 0.95rem 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
   color: var(--text);
   font-family: var(--font);
   font-size: 1rem;
+  line-height: 1.4;
   outline: none;
-  transition: border-color 0.3s ease;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .brief-input::placeholder {
-  color: transparent;
+  color: rgba(255, 255, 255, 0.32);
 }
 
 .brief-input:focus {
-  border-bottom-color: var(--accent);
-}
-
-.brief-label {
-  position: absolute;
-  top: 1.25rem;
-  left: 0;
-  font-size: 1rem;
-  color: var(--text-muted);
-  opacity: 0.5;
-  pointer-events: none;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: left;
-}
-
-.brief-input:focus ~ .brief-label,
-.brief-input:not(:placeholder-shown) ~ .brief-label {
-  top: 0;
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 1;
-  color: var(--accent);
-}
-
-.brief-label-textarea {
-  top: 1.25rem;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 .brief-textarea {
+  min-height: 104px;
   resize: vertical;
-  min-height: 80px;
 }
 
-.brief-select-wrap {
-  position: relative;
-}
-
-.brief-select {
-  width: 100%;
-  padding: 1.25rem 0 0.5rem;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--border);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 1rem;
-  outline: none;
-  appearance: none;
-  cursor: pointer;
-  transition: border-color 0.3s ease;
-}
-
-.brief-select:focus {
-  border-bottom-color: var(--accent);
-}
-
-.brief-select:invalid {
-  color: var(--text-muted);
-}
-
-.brief-select option {
-  background: var(--surface);
-  color: var(--text);
+.brief-field.has-error .brief-input {
+  border-color: #f87171;
 }
 
 .brief-error {
-  font-size: 0.6875rem;
-  color: #f87171;
   display: none;
-  padding-top: 0.35rem;
+  font-size: 0.8125rem;
+  color: #f87171;
+  line-height: 1.4;
 }
 
-.brief-nav {
+.brief-chips {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: auto;
-  padding-top: 2rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.brief-btn-back {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: none;
-  border: none;
-  cursor: pointer;
+.brief-chip {
   font-family: var(--font);
-  transition: color 0.2s ease;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
-.brief-btn-back:hover {
+.brief-chip:hover {
   color: var(--text);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
-.brief-btn-next {
+.brief-chip.is-active {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.brief-consent-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.brief-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  cursor: pointer;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.2s ease;
+}
+
+.brief-consent:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.brief-consent-field.has-error .brief-consent {
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+.brief-checkbox {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.brief-checkbox:hover {
+  border-color: var(--accent);
+}
+
+.brief-checkbox:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23050505' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 8.5 6.5 12 13 4.5'/%3E%3C/svg%3E");
+  background-size: 14px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.brief-consent-field.has-error .brief-checkbox {
+  border-color: #f87171;
+}
+
+.brief-consent-text {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.brief-consent-text a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.brief-submit {
+  width: 100%;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.875rem 2rem;
+  padding: 1rem 2rem;
   background: var(--accent);
   color: var(--bg);
   font-family: var(--font);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   border: none;
   border-radius: 100px;
@@ -294,36 +295,62 @@
     box-shadow 0.3s ease;
 }
 
-.brief-btn-next:hover {
-  transform: translateY(-2px) scale(1.03);
+.brief-submit:hover {
+  transform: translateY(-2px);
   box-shadow: 0 0 30px var(--accent-glow);
 }
 
-.brief-btn-next:disabled {
-  opacity: 0.5;
+.brief-submit:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-.brief-btn-arrow {
-  font-size: 0.85rem;
+.brief-hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.brief-hint a {
+  color: var(--accent);
+  text-decoration: none;
 }
 
 .brief-success {
   display: none;
+  max-width: 520px;
 }
 
-.brief-success a {
+.brief-success-title {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.75rem;
+}
+
+.brief-success-text {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.brief-success-text a {
   color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+}
+
+.brief-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 @media (max-width: 768px) {
   .brief-page {
     flex-direction: column;
-    height: auto;
     min-height: 100dvh;
   }
 
@@ -332,11 +359,16 @@
     padding: 5rem 1.5rem 2rem;
     border-right: none;
     border-bottom: 1px solid var(--border);
-    min-height: 200px;
+    min-height: 220px;
   }
 
   .brief-right {
-    padding: 2rem 1.5rem;
+    padding: 2rem 1.5rem 3rem;
+    justify-content: flex-start;
+  }
+
+  .brief-left-list {
+    margin-top: 1.25rem;
   }
 
   .brief-orb-1 {
@@ -353,12 +385,4 @@
     width: 120px;
     height: 120px;
   }
-}
-
-.brief-hp {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
 }

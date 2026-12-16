@@ -23,20 +23,20 @@ function runHeroLoader(done: () => void) {
   gsap.set(loader, { autoAlpha: 1 });
 
   const tl = gsap.timeline({ onComplete: done });
-  tl.to('.lc', { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: 'power3.out' })
-    .to('.lw', { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: 'power3.out' }, '-=0.35')
-    .to('.loader-bar-fill', { width: '35%', duration: 0.6, ease: 'power1.inOut' }, '-=0.6')
-    .to({}, { duration: 0.6 })
-    .to('.lw', { opacity: 0, y: -15, scale: 0.5, duration: 0.35, stagger: 0.04, ease: 'power2.in' })
+  tl.to('.lc', { opacity: 1, y: 0, duration: 0.3, stagger: 0.06, ease: 'power3.out' })
+    .to('.lw', { opacity: 1, y: 0, duration: 0.3, stagger: 0.06, ease: 'power3.out' }, '-=0.25')
+    .to('.loader-bar-fill', { width: '35%', duration: 0.4, ease: 'power1.inOut' }, '-=0.4')
+    .to({}, { duration: 0.35 })
+    .to('.lw', { opacity: 0, y: -15, scale: 0.5, duration: 0.25, stagger: 0.03, ease: 'power2.in' })
     .set('.lw', { display: 'none' })
     .set('.lv', { display: 'inline-block' })
-    .fromTo('.lv', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: 'back.out(1.4)' })
-    .to('.loader-bar-fill', { width: '70%', duration: 0.4, ease: 'power1.inOut' }, '-=0.4')
-    .to({}, { duration: 0.4 })
-    .to('#loaderWord', { rotation: 90, scale: 2.5, duration: 0.7, ease: 'power2.inOut' })
-    .to('.loader-bar-fill', { width: '100%', duration: 0.5, ease: 'power2.inOut' }, '-=0.5')
-    .to('#heroLoader', { borderBottomLeftRadius: '50px', borderBottomRightRadius: '50px', duration: 0.3, ease: 'power2.inOut' })
-    .to('#heroLoader', { yPercent: -100, duration: 0.7, ease: 'power3.inOut' }, '-=0.1');
+    .fromTo('.lv', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.04, ease: 'back.out(1.4)' })
+    .to('.loader-bar-fill', { width: '70%', duration: 0.3, ease: 'power1.inOut' }, '-=0.3')
+    .to({}, { duration: 0.25 })
+    .to('#loaderWord', { rotation: 90, scale: 2.5, duration: 0.5, ease: 'power2.inOut' })
+    .to('.loader-bar-fill', { width: '100%', duration: 0.35, ease: 'power2.inOut' }, '-=0.35')
+    .to('#heroLoader', { borderBottomLeftRadius: '50px', borderBottomRightRadius: '50px', duration: 0.2, ease: 'power2.inOut' })
+    .to('#heroLoader', { yPercent: -100, duration: 0.5, ease: 'power3.inOut' }, '-=0.1');
 }
 
 function showContent() {
@@ -59,6 +59,7 @@ export function initLoader(callback: () => void) {
   if (isHome() && !document.documentElement.classList.contains('loader-skip')) {
     markLoaderSeen();
     runHeroLoader(showContent);
+    setTimeout(() => { if (document.body.classList.contains('is-loading')) showContent(); }, 5000);
   } else {
     showContent();
   }

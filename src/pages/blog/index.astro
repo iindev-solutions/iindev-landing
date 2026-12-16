@@ -1,0 +1,53 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { articles } from '@/data/articles';
+
+const jsonLd = {
+  '@type': 'Blog',
+  name: 'Блог iindev',
+  url: new URL('/blog/', Astro.site).toString(),
+  blogPost: articles.map((item) => ({
+    '@type': 'BlogPosting',
+    headline: item.title,
+    url: new URL(`/blog/${item.slug}/`, Astro.site).toString(),
+    datePublished: item.date,
+  })),
+};
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<BaseLayout
+  title="Блог о сайтах и ценах - iindev"
+  description="Разбираем, сколько стоит лендинг, что входит в цену и как выбрать подрядчика. Без маркетингового шума."
+  jsonLd={jsonLd}
+>
+  <section class="works-hero">
+    <div class="l-wrapper">
+      <span class="works-label">Блог</span>
+      <div class="works-head">
+        <h1 class="works-title">Разборы</h1>
+      </div>
+      <p class="works-desc">
+        Сколько стоит сайт, за что вы платите и как не нарваться на плохого подрядчика.
+        Пишем то, что обычно обсуждаем на созвонах.
+      </p>
+    </div>
+  </section>
+
+  <section class="works-index">
+    <div class="l-wrapper">
+      <div class="solutions-grid">
+        {articles.map((item) => (
+          <a href={`/blog/${item.slug}/`} class="solution-card">
+            <span class="article-card-date">{formatDate(item.date)}</span>
+            <span class="solution-card-title">{item.title}</span>
+            <span class="solution-card-text">{item.lead}</span>
+            <span class="solution-card-link">Читать <span>↗</span></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

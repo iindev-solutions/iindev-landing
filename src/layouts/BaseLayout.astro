@@ -4,7 +4,6 @@ import Head from '@components/base/Head.astro';
 import Header from '@components/base/Header.astro';
 import Loader from '@components/base/Loader.astro';
 import Cursor from '@components/base/Cursor.astro';
-import Slideover from '@components/base/Slideover.astro';
 import Footer from '@components/base/Footer.astro';
 
 interface Props {
@@ -13,6 +12,7 @@ interface Props {
   image?: string;
   canonical?: string;
   noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const { ...seo } = Astro.props;
@@ -31,7 +31,6 @@ const { ...seo } = Astro.props;
     <main>
       <slot />
     </main>
-    <Slideover />
     <Footer />
     <div class="toast" id="toast" transition:persist>
       <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -45,6 +44,7 @@ const { ...seo } = Astro.props;
       import { initBurger } from '@scripts/burger';
       import { initLoader, initTransitionHandlers } from '@scripts/loader';
       import { initHeroAnimations, initScrollAnimations, killScrollTriggers } from '@scripts/animations';
+      import { initWorkPreview } from '@scripts/workPreview';
 
       const w = window as any;
       if (!w.__iindev) w.__iindev = {};
@@ -91,9 +91,11 @@ const { ...seo } = Astro.props;
           initLoader(() => {
             runPageAnimations();
           });
+          initWorkPreview();
         } else {
           killScrollTriggers();
           runPageAnimations();
+          initWorkPreview();
         }
       }
 

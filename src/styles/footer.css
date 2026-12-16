@@ -166,6 +166,11 @@
   color: var(--text-muted);
 }
 
+.footer-nap {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
 .footer-email {
   font-size: 0.75rem;
   color: var(--text-muted);

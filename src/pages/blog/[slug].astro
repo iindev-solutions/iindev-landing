@@ -1,0 +1,151 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { articles } from '@/data/articles';
+import { SITE } from '@/consts';
+
+export function getStaticPaths() {
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: (typeof articles)[number];
+}
+
+const { article } = Astro.props;
+const articleUrl = new URL(`/blog/${article.slug}/`, Astro.site).toString();
+const others = articles.filter((item) => item.slug !== article.slug);
+
+const wordCount = article.blocks
+  .flatMap((block) => block.paragraphs)
+  .join(' ')
+  .split(/\s+/)
+  .filter(Boolean).length;
+const readingTime = Math.max(3, Math.round(wordCount / 180));
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const jsonLd = [
+  {
+    '@type': 'BlogPosting',
+    headline: article.title,
+    description: article.metaDescription,
+    url: articleUrl,
+    datePublished: article.date,
+    dateModified: article.updated,
+    inLanguage: 'ru-RU',
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@id': `${SITE.url}/#organization` },
+    mainEntityOfPage: articleUrl,
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: article.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Блог', item: new URL('/blog/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout title={article.metaTitle} description={article.metaDescription} jsonLd={jsonLd}>
+  <article class="article">
+    <div class="l-wrapper">
+      <nav class="service-breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span>/</span>
+        <a href="/blog/">Блог</a>
+        <span>/</span>
+        <span aria-current="page">{article.title}</span>
+      </nav>
+      <h1 class="article-title">{article.h1}</h1>
+      <p class="article-lead">{article.lead}</p>
+      <div class="article-meta">
+        <span>{formatDate(article.date)}</span>
+        <span>{readingTime} мин чтения</span>
+        <span>iindev</span>
+      </div>
+
+      <div class="article-body">
+        {article.blocks.map((block) => (
+          <section class="article-block">
+            <h2>{block.heading}</h2>
+            {block.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+            {block.list && (
+              <ul>
+                {block.list.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
+            {block.table && (
+              <div class="article-table-wrap">
+                <table class="article-table">
+                  <thead>
+                    <tr>
+                      {block.table.head.map((cell) => (
+                        <th>{cell}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {block.table.rows.map((row) => (
+                      <tr>
+                        {row.map((cell) => (
+                          <td>{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+
+      <section class="article-faq">
+        <h2>Частые вопросы</h2>
+        <div class="faq-list">
+          {article.faq.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <div class="article-cta">
+        <p>Нужен сайт? Пришлём смету и сроки после короткого брифа.</p>
+        <div class="case-actions">
+          <a href="/brief" class="btn-primary">Рассчитать проект <span class="btn-arrow">↗</span></a>
+          <a href="/works/" class="case-ghost">Смотреть работы</a>
+        </div>
+      </div>
+
+      <div class="article-more">
+        <h2>Ещё по теме</h2>
+        <div class="service-links">
+          {others.map((item) => (
+            <a href={`/blog/${item.slug}/`} class="service-link">{item.title} ↗</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

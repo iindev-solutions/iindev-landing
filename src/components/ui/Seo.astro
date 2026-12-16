@@ -1,5 +1,6 @@
 ---
 import { SITE } from '@/consts';
+import { services } from '@/data/services';
 
 interface Props {
   title?: string;
@@ -8,24 +9,73 @@ interface Props {
   canonical?: string;
   noindex?: boolean;
   type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
-  title = 'iindev - Веб-разработка, AI-автоматизация, Telegram-боты | Якутск',
+  title = 'Разработка сайтов, Telegram-ботов и автоматизации | iindev',
   description = SITE.description,
   image = SITE.ogImage,
   canonical,
   noindex = false,
   type = 'website',
+  jsonLd,
 } = Astro.props;
 
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
 const imageUrl = new URL(image, Astro.site).toString();
+const logoUrl = new URL(SITE.logo, Astro.site).toString();
+
+const organization = {
+  '@type': 'Organization',
+  '@id': `${SITE.url}/#organization`,
+  name: SITE.name,
+  url: SITE.url,
+  logo: logoUrl,
+  image: imageUrl,
+  description: SITE.description,
+  email: SITE.email,
+  priceRange: SITE.priceRange,
+  knowsAbout: ['Веб-разработка', 'AI-автоматизация', 'Telegram-боты', 'SEO', 'Telegram Mini Apps'],
+  areaServed: 'Worldwide',
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    email: SITE.email,
+    availableLanguage: ['Russian', 'English'],
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Услуги iindev',
+    itemListElement: services.map((service) => ({
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name: service.title,
+        description: service.cardText,
+        url: new URL(`/services/${service.slug}/`, Astro.site).toString(),
+      },
+    })),
+  },
+  sameAs: [SITE.telegram],
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': `${SITE.url}/#website`,
+  url: SITE.url,
+  name: SITE.name,
+  inLanguage: 'ru-RU',
+  publisher: { '@id': `${SITE.url}/#organization` },
+};
+
+const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const schemas = [organization, website, ...extra];
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
 <meta name="theme-color" content="#050505" />
 <link rel="canonical" href={canonicalUrl} />
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
@@ -39,6 +89,7 @@ const imageUrl = new URL(image, Astro.site).toString();
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:image" content={imageUrl} />
+<meta property="og:image:alt" content={title} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:locale" content={SITE.locale} />
@@ -46,20 +97,6 @@ const imageUrl = new URL(image, Astro.site).toString();
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={title} />
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: SITE.name,
-  url: SITE.url,
-  logo: new URL(SITE.logo, Astro.site).toString(),
-  description: SITE.description,
-  areaServed: 'Worldwide',
-  address: { '@type': 'PostalAddress', addressLocality: 'Якутск', addressCountry: 'RU' },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    contactType: 'customer service',
-    availableLanguage: ['Russian', 'English'],
-  },
-  sameAs: [SITE.telegram],
-})} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': schemas })} />

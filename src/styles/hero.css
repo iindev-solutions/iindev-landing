@@ -68,12 +68,15 @@
 
 .hero-left {
   flex: 1;
+  max-width: 780px;
 }
 
 .hero-pre {
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text-muted);
   margin-bottom: 1.5rem;
   opacity: 0;
@@ -85,15 +88,15 @@
 }
 
 .hero-pre-suffix {
-  color: var(--text-muted);
   display: inline-block;
+  color: var(--text-muted);
 }
 
 .hero-title {
-  font-size: clamp(2.5rem, 5vw, 5rem);
+  font-size: clamp(2.5rem, 5.2vw, 5rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.05;
 }
 
 .hero-line-wrap {
@@ -111,12 +114,40 @@
   color: var(--accent);
 }
 
+.hero-facts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 2.5rem;
+}
+
+.hero-facts li {
+  position: relative;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  padding-left: 1rem;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.hero-facts li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
 .hero-right {
-  max-width: 340px;
+  max-width: 360px;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  padding-bottom: 0.5rem;
+  gap: 1.75rem;
+  padding-bottom: 0.35rem;
 }
 
 .hero-desc {
@@ -127,24 +158,50 @@
   transform: translateY(20px);
 }
 
-.hero .btn-primary {
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
   opacity: 0;
   transform: translateY(20px);
 }
 
+.hero-secondary {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  padding-bottom: 0.2rem;
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.hero-secondary:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 @media (max-width: 768px) {
   .hero {
-    padding: 4rem 0 2rem;
+    padding: 6rem 0 3rem;
   }
 
   .hero-inner {
     flex-direction: column;
     align-items: flex-start;
-    gap: 3rem;
+    gap: 2.5rem;
   }
 
   .hero-right {
     max-width: 100%;
+  }
+
+  .hero-facts {
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.75rem;
   }
 
   .hero-orb-1 {

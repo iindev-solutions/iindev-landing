@@ -2,12 +2,13 @@ export const SITE = {
   name: 'iindev',
   url: 'https://iindev.xyz',
   ogImage: '/assets/og-image.jpg',
-  logo: '/assets/favicon.svg',
+  logo: '/assets/web-app-manifest-512x512.png',
   description:
-    'Веб-разработка, AI-автоматизация, SEO и Telegram-боты. Лендинги от 30 000 ₽. Запуск за 2 недели, код и доступы - ваши.',
+    'Разработка сайтов, Telegram-ботов и автоматизация процессов. Лендинг от 5 000 ₽, смета и сроки до старта, код и доступы остаются вам.',
   locale: 'ru_RU',
   telegram: 'https://t.me/iindev',
   email: 'iindev@tuta.io',
+  priceRange: 'от 5 000 ₽',
   analytics: {
     enabled: true,
     domain: 'iindev.xyz',
@@ -16,8 +17,9 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { href: '/#work', label: 'Работы' },
-  { href: '/#about', label: 'О нас' },
-  { href: '/#services', label: 'Услуги' },
-  { href: '/brief', label: 'Бриф' },
+  { href: '/works/', label: 'Работы' },
+  { href: '/about/', label: 'О нас' },
+  { href: '/services/', label: 'Услуги' },
+  { href: '/solutions/', label: 'Решения' },
+  { href: '/contacts/', label: 'Контакты' },
 ] as const;

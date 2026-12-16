@@ -3,28 +3,35 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+let scrollTriggers: ScrollTrigger[] = [];
+let headerScrollHandler: (() => void) | null = null;
+
 const suffixes = ['iinda', 'igidon', 'iiana djons', 'ustria spesodejdy', 'iebit baay da', 'igistan'];
+const suffixHold = 1700;
 let cycling = false;
 let suffixIndex = 0;
 let cycleTimeout: number | null = null;
-let scrollTriggers: ScrollTrigger[] = [];
-let headerScrollHandler: (() => void) | null = null;
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function cycleSuffix() {
   if (!cycling) return;
   const el = document.getElementById('heroPreSuffix');
-  if (!el) { cycling = false; return; }
+  if (!el) {
+    cycling = false;
+    return;
+  }
   suffixIndex = (suffixIndex + 1) % suffixes.length;
   const tl = gsap.timeline({
     onComplete: () => {
-      if (cycling) cycleTimeout = window.setTimeout(cycleSuffix, 1800);
+      if (cycling) cycleTimeout = window.setTimeout(cycleSuffix, suffixHold);
     },
   });
-  tl.to(el, { opacity: 0, duration: 0.2, ease: 'power2.in' })
-    .call(() => { el.textContent = suffixes[suffixIndex]; })
-    .to(el, { opacity: 1, duration: 0.25, ease: 'power3.out' });
+  tl.to(el, { opacity: 0, y: -6, duration: 0.16, ease: 'power2.in' })
+    .call(() => {
+      el.textContent = suffixes[suffixIndex];
+    })
+    .fromTo(el, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.24, ease: 'power3.out' });
 }
 
 export function initHeroAnimations() {
@@ -33,7 +40,7 @@ export function initHeroAnimations() {
 
   if (prefersReducedMotion()) return;
 
-  if (cycleTimeout) clearTimeout(cycleTimeout);
+  if (cycleTimeout) window.clearTimeout(cycleTimeout);
   suffixIndex = 0;
   cycling = false;
 
@@ -41,16 +48,23 @@ export function initHeroAnimations() {
   gsap.set('.hero-pre', { opacity: 0, y: 10 });
   gsap.set('.hero-line', { opacity: 0, y: '100%' });
   gsap.set('.hero-desc', { opacity: 0, y: 20 });
-  gsap.set('.hero .btn-primary', { opacity: 0, y: 20 });
+  gsap.set('.hero-facts li', { opacity: 0, y: 12 });
+  gsap.set('.hero-actions', { opacity: 0, y: 20 });
 
   const tl = gsap.timeline({ delay: 0.2 });
   tl.fromTo(header, { y: -80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' })
     .to('.hero-pre', { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, '-=0.3')
     .to('.hero-line', { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out' }, '-=0.3')
     .to('.hero-desc', { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, '-=0.5')
-    .to('.hero .btn-primary', { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, '-=0.4')
-    .to('.hero-orb', { opacity: 1, duration: 2.5, stagger: 0.4, ease: 'power2.out' }, '-=0.4')
-    .call(() => { cycling = true; cycleSuffix(); }, [], '+=0.5')
+    .to('.hero-facts li', { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out' }, '-=0.45')
+    .to('.hero-actions', { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, '-=0.4')
+    .to('.hero-orb', { opacity: 1, duration: 2.5, stagger: 0.4, ease: 'power2.out' }, '-=0.6')
+    .call(() => {
+      const suffix = document.getElementById('heroPreSuffix');
+      if (suffix) suffix.textContent = suffixes[0];
+      cycling = true;
+      cycleTimeout = window.setTimeout(cycleSuffix, suffixHold);
+    }, [], '-=1.4')
     .call(() => { gsap.set('.hero-line', { willChange: 'auto' }); });
 
   initHeaderScroll(header);
@@ -240,6 +254,26 @@ function initProcess() {
   scrollTriggers.push(stepST);
 }
 
+function initFaq() {
+  if (!document.querySelector('.faq')) return;
+
+  const labelST = ScrollTrigger.create({ trigger: '.faq', start: 'top 80%' });
+  gsap.fromTo('.faq-label', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', scrollTrigger: labelST });
+  scrollTriggers.push(labelST);
+
+  const titleST = ScrollTrigger.create({ trigger: '.faq', start: 'top 78%' });
+  gsap.fromTo('.faq-title', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: titleST });
+  scrollTriggers.push(titleST);
+
+  const noteST = ScrollTrigger.create({ trigger: '.faq-note', start: 'top 90%' });
+  gsap.fromTo('.faq-note', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', scrollTrigger: noteST });
+  scrollTriggers.push(noteST);
+
+  const listST = ScrollTrigger.create({ trigger: '.faq-list', start: 'top 85%' });
+  gsap.fromTo('.faq-item', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.07, ease: 'power3.out', scrollTrigger: listST });
+  scrollTriggers.push(listST);
+}
+
 function initCta() {
   if (!document.querySelector('.cta')) return;
   const triggers: ScrollTrigger[] = [];
@@ -272,9 +306,40 @@ export function killScrollTriggers() {
   scrollTriggers = [];
 }
 
+function initReducedMotionAnimations() {
+  const fade = (selector: string, trigger: string, start = 'top 85%', stagger = 0.06) => {
+    if (!document.querySelector(trigger)) return;
+    const els = gsap.utils.toArray<HTMLElement>(selector);
+    if (!els.length) return;
+    const st = ScrollTrigger.create({ trigger, start });
+    gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.35, stagger, ease: 'power1.out', scrollTrigger: st });
+    scrollTriggers.push(st);
+  };
+
+  fade('.work-title', '.work', 'top 80%');
+  fade('.work-card', '.work-bento', 'top 80%', 0.1);
+  fade('.about-line', '.about', 'top 85%', 0.1);
+  fade('.about-stat', '.about-grid', 'top 80%', 0.12);
+  fade('.services-label', '.services', 'top 85%');
+  fade('.services-line', '.services', 'top 85%', 0.08);
+  fade('.services-card', '.services-track-wrapper', 'top 90%', 0.08);
+  fade('.process-label', '.process', 'top 80%');
+  fade('.process-title', '.process', 'top 80%');
+  fade('.process-step', '.process-track', 'top 80%', 0.08);
+  fade('.faq-label', '.faq', 'top 85%');
+  fade('.faq-title', '.faq', 'top 85%');
+  fade('.faq-item', '.faq-list', 'top 85%', 0.06);
+  fade('.cta-line', '.cta', 'top 85%', 0.08);
+  fade('.cta-desc', '.cta', 'top 80%');
+  fade('.cta-buttons', '.cta', 'top 80%');
+  fade('.footer-card', '.footer', 'top 85%');
+  fade('.footer-links-col', '.footer-main', 'top 85%', 0.08);
+}
+
 export function initScrollAnimations() {
   killScrollTriggers();
   if (prefersReducedMotion()) {
+    initReducedMotionAnimations();
     ScrollTrigger.refresh();
     return;
   }
@@ -282,6 +347,7 @@ export function initScrollAnimations() {
   initAbout();
   initServices();
   initProcess();
+  initFaq();
   initCta();
   ScrollTrigger.refresh();
 }

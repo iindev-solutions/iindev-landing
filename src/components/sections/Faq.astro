@@ -1,0 +1,28 @@
+---
+import { homeFaq } from '@/data/faq';
+import { SITE } from '@/consts';
+---
+
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="l-wrapper">
+    <div class="faq-inner">
+      <div class="faq-header">
+        <span class="faq-label">FAQ</span>
+        <h2 class="faq-title" id="faq-title">Частые вопросы</h2>
+        <p class="faq-note">
+          Не нашли свой вопрос - напишите в
+          <a href={SITE.telegram} target="_blank" rel="noopener">Telegram</a>.
+          Отвечает человек, а не бот.
+        </p>
+      </div>
+      <div class="faq-list">
+        {homeFaq.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

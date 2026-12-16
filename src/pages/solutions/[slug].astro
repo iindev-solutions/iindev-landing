@@ -1,0 +1,154 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { solutions } from '@/data/solutions';
+import { works } from '@/data/works';
+import { SITE } from '@/consts';
+
+export function getStaticPaths() {
+  return solutions.map((solution) => ({
+    params: { slug: solution.slug },
+    props: { solution },
+  }));
+}
+
+interface Props {
+  solution: (typeof solutions)[number];
+}
+
+const { solution } = Astro.props;
+const pageUrl = new URL(`/solutions/${solution.slug}/`, Astro.site).toString();
+const work = works.find((item) => item.slug === solution.caseSlug);
+
+const jsonLd = [
+  {
+    '@type': 'Service',
+    name: solution.title,
+    description: solution.metaDescription,
+    serviceType: 'Разработка сайта',
+    provider: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    areaServed: 'Worldwide',
+    url: pageUrl,
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'RUB',
+      price: '5000',
+      url: pageUrl,
+    },
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: solution.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Решения', item: new URL('/solutions/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: solution.title, item: pageUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={solution.metaTitle}
+  description={solution.metaDescription}
+  jsonLd={jsonLd}
+>
+  <section class="service-hero">
+    <div class="l-wrapper">
+      <nav class="service-breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span>/</span>
+        <a href="/solutions/">Решения</a>
+        <span>/</span>
+        <span aria-current="page">{solution.title}</span>
+      </nav>
+      <span class="service-label">Решение для отрасли</span>
+      <h1 class="service-title">{solution.title}</h1>
+      <p class="service-lead">{solution.lead}</p>
+      <div class="service-actions">
+        <a href="/brief" class="btn-primary">Рассчитать проект <span class="btn-arrow">↗</span></a>
+        <a href={SITE.telegram} target="_blank" rel="noopener" class="service-ghost">Написать в Telegram</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper service-two-col">
+      <div>
+        <h2 class="service-section-title">Что обычно мешает</h2>
+        <ul class="service-list">
+          {solution.problems.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="service-section-title">Что делаем на сайте</h2>
+        <ul class="service-list">
+          {solution.what.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {work && (
+    <section class="service-section">
+      <div class="l-wrapper">
+        <h2 class="service-section-title">Кейс в этой отрасли</h2>
+        <a href={`/works/${work.slug}/`} class="solution-case">
+          <img
+            src={work.cover}
+            alt={`${work.title} - ${work.tagline}`}
+            width={work.coverWidth}
+            height={work.coverHeight}
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="solution-case-body">
+            <span class="solution-case-name">{work.title}</span>
+            <p class="solution-case-text">{solution.caseLine}</p>
+            <span class="solution-case-link">Смотреть кейс <span>↗</span></span>
+          </div>
+        </a>
+      </div>
+    </section>
+  )}
+
+  <section class="service-section">
+    <div class="l-wrapper">
+      <h2 class="service-section-title">Частые вопросы</h2>
+      <div class="faq-list">
+        {solution.faq.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="l-wrapper">
+      <h2 class="service-section-title">Другие отрасли</h2>
+      <div class="service-links">
+        {solutions.filter((item) => item.slug !== solution.slug).map((item) => (
+          <a href={`/solutions/${item.slug}/`} class="service-link">{item.title} ↗</a>
+        ))}
+      </div>
+      <div class="service-links case-services-links">
+        <a href="/services/web-development/" class="service-link">Разработка сайтов ↗</a>
+        <a href="/works/" class="service-link">Все работы ↗</a>
+        <a href="/brief" class="service-link">Рассчитать проект ↗</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

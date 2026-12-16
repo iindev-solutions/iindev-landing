@@ -1,0 +1,26 @@
+---
+import { SITE } from '@/consts';
+---
+
+<section class="local" id="format" aria-labelledby="local-title">
+  <div class="l-wrapper">
+    <div class="local-inner">
+      <div class="local-main">
+        <span class="local-label">Формат</span>
+        <h2 class="local-title" id="local-title">Работаем удалённо</h2>
+        <p class="local-text">
+          Клиенты по всей России и за рубежом: созвон, прототип и сдача проекта идут онлайн.
+          Приезжать никуда не нужно, всё обсуждаем в переписке и на созвонах.
+          Нужна встреча лично - договоримся отдельно.
+        </p>
+      </div>
+      <div class="local-side">
+        <span class="local-side-title">Связаться</span>
+        <a href={SITE.telegram} target="_blank" rel="noopener" class="local-link">Telegram @iindev</a>
+        <a href={`mailto:${SITE.email}`} class="local-link">{SITE.email}</a>
+        <span class="local-place">Смета и сроки - после короткого созвона.</span>
+        <a href="/contacts/" class="local-link local-link-more">Все контакты ↗</a>
+      </div>
+    </div>
+  </div>
+</section>

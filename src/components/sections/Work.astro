@@ -1,44 +1,53 @@
 ---
-import { projects } from '@/data/projects';
+import { featuredWorks } from '@/data/works';
 ---
 
 <section class="work" id="work" aria-labelledby="work-title">
   <div class="l-wrapper">
     <div class="work-header">
-      <h2 class="work-title" id="work-title">Работы</h2>
+      <div class="work-header-text">
+        <span class="work-label">Портфолио</span>
+        <h2 class="work-title" id="work-title">Работы</h2>
+      </div>
+      <a href="/works/" class="work-more-link">Все работы <span>↗</span></a>
     </div>
     <div class="work-bento">
-      {projects.map((p) => (
-        <div class="work-card work-card-large work-card-project" data-project={p.id}>
-          {(p.mockup || p.image) && (
-            <div class="work-card-image">
-              <div class="work-card-image-inner">
-                {p.image ? (
-                  <img src={p.image} alt={p.label} class="work-card-screenshot" loading="lazy" />
-                ) : (
-                  <div class="work-card-mockup">
-                    <div class="mockup-bar"><span></span><span></span><span></span></div>
-                    <div class="mockup-content">
-                      <div class="mockup-nav"></div>
-                      <div class="mockup-hero"></div>
-                      <div class="mockup-blocks">
-                        <div class="mockup-block"></div>
-                        <div class="mockup-block"></div>
-                        <div class="mockup-block mockup-block-short"></div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-          <div class="work-card-bg"></div>
-          <div class="work-card-inner">
-            <span class="work-card-label">{p.accentLabel ? <><span class="accent">{p.accentLabel}</span> {p.label}</> : p.label}</span>
-            <span class="work-card-sublabel">{p.sublabel}</span>
-            <span class="work-card-badge">{p.badge}</span>
-          </div>
-        </div>
+      {featuredWorks.map((item) => (
+        <a href={`/works/${item.slug}/`} class="work-card">
+          <span class="work-card-cover">
+            <img
+              src={item.cover}
+              srcset={`${item.cover.replace('.webp', '-720.webp')} 720w, ${item.cover} 1440w`}
+              sizes="(max-width: 768px) 100vw, 560px"
+              alt={`${item.title} - ${item.tagline}`}
+              width={item.coverWidth}
+              height={item.coverHeight}
+              loading="lazy"
+              decoding="async"
+            />
+            {item.preview && (
+              <video
+                class="work-card-preview"
+                src={item.preview}
+                poster={item.cover}
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-hidden="true"
+                tabindex="-1"
+              ></video>
+            )}
+          </span>
+          <span class="work-card-meta">
+            <span class="work-card-top">
+              <span class="work-card-name">{item.title}</span>
+              <span class="work-card-type">{item.typeLabel}</span>
+            </span>
+            <span class="work-card-desc">{item.tagline}</span>
+            <span class="work-card-link">Смотреть кейс <span class="work-card-arrow">↗</span></span>
+          </span>
+        </a>
       ))}
     </div>
   </div>

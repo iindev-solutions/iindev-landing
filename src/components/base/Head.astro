@@ -9,6 +9,7 @@ interface Props {
   image?: string;
   canonical?: string;
   noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const { ...seo } = Astro.props;
@@ -17,7 +18,12 @@ const { ...seo } = Astro.props;
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="author" content="iindev" />
+<link rel="preload" href="/assets/fonts/onest-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/onest-700.woff2" as="font" type="font/woff2" crossorigin />
 <script is:inline>
+  if (/Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider|Slurp|AhrefsBot|SemrushBot|facebookexternalhit|Twitterbot|LinkedInBot/i.test(navigator.userAgent)) {
+    document.documentElement.classList.add('loader-skip');
+  }
   try {
     var seen = parseInt(localStorage.getItem('iindevLoaderSeen') || '', 10);
     if (seen && Date.now() - seen < 7 * 24 * 60 * 60 * 1000) {
@@ -25,7 +31,50 @@ const { ...seo } = Astro.props;
     }
   } catch (e) {}
 </script>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    let backNavigation = false;
+
+    window.addEventListener('popstate', () => {
+      backNavigation = true;
+      window.setTimeout(() => {
+        backNavigation = false;
+      }, 300);
+    });
+
+    if (typeof document.startViewTransition === 'function') {
+      const nativeStart = document.startViewTransition.bind(document);
+      document.startViewTransition = (init) => {
+        const direction = (root.getAttribute('data-astro-transition') || '').toLowerCase();
+        const backwards = direction.includes('back') || backNavigation;
+        backNavigation = false;
+        const types = [backwards ? 'backwards' : 'forwards'];
+        const options =
+          typeof init === 'function'
+            ? { update: init, types }
+            : { ...init, types: [...(init.types || []), ...types] };
+        return nativeStart(options);
+      };
+    }
+
+    window.addEventListener('pagereveal', (event) => {
+      const transition = event.viewTransition;
+      const activation = window.navigation && window.navigation.activation;
+      if (!transition || !activation) return;
+      if (activation.navigationType !== 'traverse') return;
+      const fromIndex = activation.from && activation.from.index;
+      const entryIndex = activation.entry && activation.entry.index;
+      if (typeof fromIndex === 'number' && typeof entryIndex === 'number' && entryIndex < fromIndex) {
+        try {
+          transition.types.add('backwards');
+        } catch (error) {}
+      }
+    });
+  })();
+</script>
 <Seo {...seo} />
+<noscript><style>body.is-loading{overflow:auto}#heroLoader{display:none}.header,.hero-pre,.hero-line,.hero-desc,.btn-primary,.about-tech-pill,.services-card-link{opacity:1!important;transform:none!important}</style></noscript>
 <ClientRouter />
 {SITE.analytics.enabled && (
   <>

@@ -1,0 +1,114 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { works } from '@/data/works';
+
+const plural = (n: number, one: string, few: string, many: string) => {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+  return many;
+};
+
+const jsonLd = {
+  '@type': 'CollectionPage',
+  name: 'Работы iindev',
+  url: new URL('/works/', Astro.site).toString(),
+  hasPart: works.map((work) => ({
+    '@type': 'CreativeWork',
+    name: work.title,
+    description: work.tagline,
+    url: new URL(`/works/${work.slug}/`, Astro.site).toString(),
+    image: new URL(work.cover, Astro.site).toString(),
+  })),
+};
+---
+
+<BaseLayout
+  title="Работы iindev - запущенные сайты, каталоги и веб-инструменты"
+  description="Портфолио iindev: лендинги и каталоги для бизнеса, веб-инструменты. Каждый проект запущен и работает. Смотрите живые сайты, а не макеты."
+  jsonLd={jsonLd}
+>
+  <section class="works-hero">
+    <div class="l-wrapper">
+      <span class="works-label">Портфолио</span>
+      <div class="works-head">
+        <h1 class="works-title">Работы</h1>
+        <span class="works-count">{works.length} {plural(works.length, 'проект', 'проекта', 'проектов')}</span>
+      </div>
+      <p class="works-desc">Каждый проект запущен и живёт в интернете. Ниже - что было в задаче, что сделали и что получилось.</p>
+      <div class="works-filters" role="group" aria-label="Фильтр работ">
+        <button class="works-filter is-active" type="button" data-filter="all">Все</button>
+        <button class="works-filter" type="button" data-filter="landing">Лендинги</button>
+        <button class="works-filter" type="button" data-filter="catalog">Каталоги</button>
+        <button class="works-filter" type="button" data-filter="tool">Инструменты</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="works-index">
+    <div class="l-wrapper">
+      <div class="work-bento works-bento">
+        {works.map((item) => (
+          <a href={`/works/${item.slug}/`} class="work-card" data-type={item.type}>
+            <span class="work-card-cover">
+              <img
+                src={item.cover}
+                srcset={`${item.cover.replace('.webp', '-720.webp')} 720w, ${item.cover} 1440w`}
+                sizes="(max-width: 768px) 100vw, 560px"
+                alt={`${item.title} - ${item.tagline}`}
+                width={item.coverWidth}
+                height={item.coverHeight}
+                loading="lazy"
+                decoding="async"
+              />
+              {item.preview && (
+                <video
+                  class="work-card-preview"
+                  src={item.preview}
+                  poster={item.cover}
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  aria-hidden="true"
+                  tabindex="-1"
+                ></video>
+              )}
+            </span>
+            <span class="work-card-meta">
+              <span class="work-card-top">
+                <span class="work-card-name">{item.title}</span>
+                <span class="work-card-type">{item.typeLabel}</span>
+              </span>
+              <span class="work-card-desc">{item.tagline}</span>
+              <span class="work-card-link">Смотреть кейс <span class="work-card-arrow">↗</span></span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const initWorksFilter = () => {
+    const filters = document.querySelectorAll<HTMLElement>('.works-filter');
+    const cards = document.querySelectorAll<HTMLElement>('.works-index .work-card');
+    if (!filters.length || !cards.length) return;
+    if (filters[0].dataset.init) return;
+    filters[0].dataset.init = '1';
+
+    filters.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter ?? 'all';
+        filters.forEach((item) => item.classList.toggle('is-active', item === button));
+        cards.forEach((card) => {
+          card.hidden = filter !== 'all' && card.dataset.type !== filter;
+        });
+      });
+    });
+  };
+
+  document.addEventListener('astro:page-load', initWorksFilter);
+</script>

@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { services } from '@/data/services';
+
+const jsonLd = {
+  '@type': 'ItemList',
+  itemListElement: services.map((service, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: service.h1,
+    url: new URL(`/services/${service.slug}/`, Astro.site).toString(),
+  })),
+};
+---
+
+<BaseLayout
+  title="Услуги - веб-разработка, AI, Telegram-боты, SEO | iindev"
+  description="Разработка сайтов, AI-автоматизация, Telegram-боты и SEO. Смета до старта, запуск от 2 недель, код и доступы - ваши."
+  jsonLd={jsonLd}
+>
+  <section class="works-hero">
+    <div class="l-wrapper">
+      <span class="works-label">Услуги</span>
+      <h1 class="works-title">Услуги iindev: сайты, AI, Telegram-боты, SEO</h1>
+      <p class="works-desc">Сайты, AI-автоматизация, Telegram-боты и SEO. Одна команда, понятные сроки, код и доступы остаются вам.</p>
+    </div>
+  </section>
+
+  <section class="services-index">
+    <div class="l-wrapper">
+      <div class="services-index-grid">
+        {services.map((service) => (
+          <a href={`/services/${service.slug}/`} class="service-card">
+            <span class="service-card-num">{service.num}</span>
+            <h2 class="service-card-title">{service.h1}</h2>
+            <p class="service-card-text">{service.lead}</p>
+            <span class="service-card-link">Подробнее ↗</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

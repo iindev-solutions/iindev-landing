@@ -13,7 +13,6 @@
 
 - [BAART](https://iindev.xyz/works/baart/): сайт бренда охотничьей одежды. Каталог из 12 товаров, корзина с промокодами, заявка без онлайн-оплаты, админка с товарами и заказами, Telegram-бот.
 - [Bert Coffee](https://iindev.xyz/works/bert-coffee/): сайт спешелти-кофейни с тремя точками. Меню, адреса, языки RU / EN / саха тыла.
-- [Сэргэ](https://iindev.xyz/works/serge/): сайт автошколы. Категории B и A, цены за полный курс, три филиала, запись через WhatsApp и Telegram.
 - [Water House](https://iindev.xyz/works/water-house/): сайт сауны с уличным бассейном, джакузи и тремя залами. Бронь и подарочные сертификаты.
 - [Cothai](https://iindev.xyz/works/cothai/): сайт тайского массажа и СПА. Прайс из 44 позиций, две языковые версии, модуль онлайн-записи с админкой и Telegram-ботом.
 - [YHYAQ Danang](https://iindev.xyz/works/yhyaq-danang/): лендинг этнофестиваля Ысыах в Дананге, Вьетнам.

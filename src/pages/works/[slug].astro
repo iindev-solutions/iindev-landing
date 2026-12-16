@@ -64,7 +64,7 @@ const jsonLd = [
       <p class="case-lead">{work.tagline}</p>
       <div class="case-actions">
         <a href={work.url} target="_blank" rel="noopener" class="btn-primary">{work.urlLabel} <span class="btn-arrow">↗</span></a>
-        <a href="/brief" class="case-ghost">Хочу такой же</a>
+        <a href="/brief/" class="case-ghost">Хочу такой же</a>
       </div>
     </div>
   </section>
@@ -175,7 +175,7 @@ const jsonLd = [
         <h2 class="case-cta-title">Нужен такой же сайт?</h2>
         <p class="case-cta-text">Расскажите задачу. Пришлём смету и сроки, без обязательств.</p>
         <div class="case-actions">
-          <a href="/brief" class="btn-primary">Заполнить бриф <span class="btn-arrow">↗</span></a>
+          <a href="/brief/" class="btn-primary">Заполнить бриф <span class="btn-arrow">↗</span></a>
           {solution ? (
             <a href={`/solutions/${solution.slug}/`} class="case-ghost">{solution.title}</a>
           ) : (

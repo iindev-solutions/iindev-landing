@@ -16,7 +16,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
             <a href={href} class:list={['header-nav-link', { 'is-active': isActive(href) }]}>{label}</a>
           ))}
         </nav>
-        <a href="/brief" class="header-cta">Рассчитать проект</a>
+        <a href="/brief/" class="header-cta">Рассчитать проект</a>
         <button
           class="burger"
           id="burger"

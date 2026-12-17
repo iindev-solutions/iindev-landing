@@ -1,3 +1,4 @@
+const WORKER_VERSION = '2026-12-17-kv';
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const ALLOWED_BUDGETS = new Set(['до 15 000 ₽', '15-50 тыс', '50-100 тыс', 'не знаю', '']);
 const MAX_CONTACT_LENGTH = 200;
@@ -34,6 +35,11 @@ function normalizeText(value, maxLength) {
   return value.replace(/\r\n/g, '\n').trim().slice(0, maxLength);
 }
 
+async function hashText(encoder, text) {
+  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(text));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 24);
+}
+
 function isContactValid(contact) {
   if (contact.length < 3 || contact.length > MAX_CONTACT_LENGTH) return false;
   if (contact.startsWith('@')) return /^@[a-zA-Z0-9_]{3,32}$/.test(contact);
@@ -49,7 +55,7 @@ export default {
     const originAllowed = allowedOrigins.includes(origin);
 
     if (url.pathname === '/health') {
-      return new Response('ok', { status: 200, headers: { 'content-type': 'text/plain' } });
+      return new Response('ok ' + WORKER_VERSION, { status: 200, headers: { 'content-type': 'text/plain' } });
     }
 
     if (request.method === 'OPTIONS') {
@@ -158,6 +164,17 @@ export default {
     if (!leadResult || leadResult.success !== true) {
       console.log('brief_forward_failed', leadResponse.status);
       return jsonResponse({ success: false, error: 'send_failed' }, 502, origin);
+    }
+
+    try {
+      const encoder = new TextEncoder();
+      await env.BRIEF_LOG.put('lead:' + Date.now(), JSON.stringify({
+        at: new Date().toISOString(),
+        contactHash: await hashText(encoder, contact.toLowerCase()),
+        messageHash: await hashText(encoder, message),
+      }));
+    } catch (error) {
+      console.log('brief_log_error', String(error).slice(0, 120));
     }
 
     console.log('brief_accepted');

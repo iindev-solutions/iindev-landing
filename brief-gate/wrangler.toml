@@ -10,6 +10,10 @@ ALLOWED_ORIGINS = "https://iindev.xyz,https://www.iindev.xyz,http://localhost:43
 TURNSTILE_HOSTNAMES = "iindev.xyz"
 GAS_URL = "https://script.google.com/macros/s/AKfycbxzwm-NuZULK_iXCx5AVHYYzG372HkOAK1uhUSUrcgsJIjU1-bjrJApxVQ9f7Luv3yV/exec"
 
+[[kv_namespaces]]
+binding = "BRIEF_LOG"
+id = "2af555bb063241ce9f243b88b4490e74"
+
 [[ratelimits]]
 name = "BRIEF_RATE_LIMIT"
 namespace_id = "1001"

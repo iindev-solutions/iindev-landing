@@ -10,3 +10,5 @@ dist/
 *.log
 .agents
 shots/
+brief-gate/.wrangler/
+brief-gate/.dry/

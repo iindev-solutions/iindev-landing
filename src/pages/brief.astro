@@ -75,6 +75,11 @@ import { SITE } from '@/consts';
           <span class="brief-error" id="brief-error-consent" aria-live="polite"></span>
         </div>
 
+        <div class="brief-captcha-field" id="brief-captcha-field">
+          <div class="brief-captcha" id="brief-captcha"></div>
+          <span class="brief-error" id="brief-error-captcha" aria-live="polite"></span>
+        </div>
+
         <button class="brief-submit" id="brief-submit" type="submit">Отправить <span class="brief-submit-arrow">→</span></button>
         <p class="brief-hint">Отвечаем в течение дня. Если срочно - <a href={SITE.telegram} target="_blank" rel="noopener">Telegram</a>.</p>
       </form>
@@ -87,7 +92,24 @@ import { SITE } from '@/consts';
   </div>
 </BaseLayout>
 
-<script is:inline define:vars={{ gasUrl: "https://script.google.com/macros/s/AKfycbxzwm-NuZULK_iXCx5AVHYYzG372HkOAK1uhUSUrcgsJIjU1-bjrJApxVQ9f7Luv3yV/exec" }}>
+<script is:inline define:vars={{ briefEndpoint: "https://iindev-brief.tamitut-frontend.workers.dev/", turnstileSitekey: "0x4AAAAAAG0e5DYkU45PQgiE" }}>
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (window.__iindevTurnstile) return window.__iindevTurnstile;
+    window.__iindevTurnstile = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile unavailable')));
+      script.onerror = () => reject(new Error('Turnstile failed to load'));
+      document.head.appendChild(script);
+    }).catch((error) => {
+      window.__iindevTurnstile = null;
+      throw error;
+    });
+    return window.__iindevTurnstile;
+  }
+
   function initBrief() {
     const form = document.getElementById('brief-form');
     if (!form || form.dataset.briefInit) return;
@@ -100,9 +122,14 @@ import { SITE } from '@/consts';
     const success = document.getElementById('brief-success');
     const errorContact = document.getElementById('brief-error-contact');
     const errorConsent = document.getElementById('brief-error-consent');
+    const captchaField = document.getElementById('brief-captcha-field');
+    const captchaContainer = document.getElementById('brief-captcha');
+    const errorCaptcha = document.getElementById('brief-error-captcha');
+    const honeypot = document.getElementById('brief-hp');
     const chips = document.querySelectorAll('.brief-chip');
 
     let budget = '';
+    let widgetId = null;
 
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -122,6 +149,27 @@ import { SITE } from '@/consts';
       el.style.display = text ? 'block' : 'none';
       field.classList.toggle('has-error', Boolean(text));
     }
+
+    loadTurnstile()
+      .then((turnstile) => {
+        if (!document.body.contains(captchaContainer)) return;
+        widgetId = turnstile.render(captchaContainer, {
+          sitekey: turnstileSitekey,
+          action: 'brief',
+          theme: 'dark',
+          language: 'ru',
+          size: 'flexible',
+          appearance: 'always',
+          callback: () => setError(captchaField, errorCaptcha, ''),
+          'expired-callback': () => setError(captchaField, errorCaptcha, 'Проверка устарела. Пройдите её ещё раз.'),
+          'error-callback': () => setError(captchaField, errorCaptcha, 'Проверка не пройдена. Обновите страницу и попробуйте ещё раз.'),
+          'timeout-callback': () => setError(captchaField, errorCaptcha, 'Проверка не пройдена. Попробуйте ещё раз.'),
+        });
+        captchaContainer.dataset.widgetId = String(widgetId);
+      })
+      .catch(() => {
+        setError(captchaField, errorCaptcha, 'Проверка не загрузилась. Обновите страницу или напишите в Telegram @iindev.');
+      });
 
     function validate() {
       let ok = true;
@@ -162,24 +210,39 @@ import { SITE } from '@/consts';
         return;
       }
 
+      const token = widgetId !== null && window.turnstile ? window.turnstile.getResponse(widgetId) : '';
+      if (!token) {
+        setError(captchaField, errorCaptcha, 'Подтвердите, что вы не робот');
+        captchaField.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+
       submit.disabled = true;
       submit.textContent = 'Отправляем...';
 
       try {
-        const r = await fetch(gasUrl, {
+        const r = await fetch(briefEndpoint, {
           method: 'POST',
+          headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
-            name: 'Без имени',
-            phone: contact.value.trim(),
-            type: 'Не указан',
-            budget: budget || 'Не указан',
-            message: msg.value.trim() || 'Не указано',
-            deadline: 'Не указан',
+            contact: contact.value.trim(),
+            message: msg.value.trim(),
+            budget: budget,
+            company: honeypot.value,
+            turnstileToken: token,
           }),
         });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const result = await r.json();
-        if (!result || !result.success) throw new Error(result?.error || 'Unknown');
+        const result = await r.json().catch(() => null);
+
+        if (r.status === 429) {
+          setError(captchaField, errorCaptcha, 'Слишком много попыток. Подождите минуту или напишите в Telegram @iindev.');
+          throw new Error('rate');
+        }
+        if (r.status === 403 || r.status === 400) {
+          setError(captchaField, errorCaptcha, 'Проверка не пройдена. Обновите страницу и попробуйте ещё раз.');
+          throw new Error('captcha');
+        }
+        if (!r.ok || !result || !result.success) throw new Error('HTTP ' + r.status);
 
         form.style.display = 'none';
         success.style.display = 'block';
@@ -188,15 +251,31 @@ import { SITE } from '@/consts';
       } catch (err) {
         submit.disabled = false;
         submit.textContent = 'Отправить →';
-        setError(contact.closest('.brief-field'), errorContact, 'Не отправилось. Напишите в Telegram: @iindev');
+        if (String(err.message) !== 'rate' && String(err.message) !== 'captcha') {
+          setError(contact.closest('.brief-field'), errorContact, 'Не отправилось. Напишите в Telegram: @iindev');
+        }
+        if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
         console.error('Brief error:', err);
       }
     });
   }
 
   document.addEventListener('astro:page-load', initBrief);
-  document.addEventListener('astro:before-swap', () => {
-    const form = document.getElementById('brief-form');
-    if (form) form.dataset.briefInit = '';
-  });
+
+  if (!window.__iindevBriefCleanup) {
+    window.__iindevBriefCleanup = true;
+    document.addEventListener('astro:before-swap', () => {
+      const form = document.getElementById('brief-form');
+      if (form) form.dataset.briefInit = '';
+      const container = document.getElementById('brief-captcha');
+      const widget = container?.dataset.widgetId;
+      if (widget && window.turnstile) {
+        try {
+          window.turnstile.remove(widget);
+        } catch (err) {
+          console.error('Turnstile cleanup error:', err);
+        }
+      }
+    });
+  }
 </script>

@@ -1,0 +1,19 @@
+name = "iindev-brief"
+main = "src/index.js"
+compatibility_date = "2025-08-01"
+workers_dev = true
+preview_urls = false
+account_id = "8ddeed0d41fd2cbd38f218eae09887fe"
+
+[vars]
+ALLOWED_ORIGINS = "https://iindev.xyz,https://www.iindev.xyz,http://localhost:4322,http://127.0.0.1:4322"
+TURNSTILE_HOSTNAMES = "iindev.xyz"
+GAS_URL = "https://script.google.com/macros/s/AKfycbxzwm-NuZULK_iXCx5AVHYYzG372HkOAK1uhUSUrcgsJIjU1-bjrJApxVQ9f7Luv3yV/exec"
+
+[[ratelimits]]
+name = "BRIEF_RATE_LIMIT"
+namespace_id = "1001"
+simple = { limit = 8, period = 60 }
+
+[observability]
+enabled = true

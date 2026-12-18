@@ -8,7 +8,6 @@ account_id = "8ddeed0d41fd2cbd38f218eae09887fe"
 [vars]
 ALLOWED_ORIGINS = "https://iindev.xyz,https://www.iindev.xyz,http://localhost:4322,http://127.0.0.1:4322"
 TURNSTILE_HOSTNAMES = "iindev.xyz"
-GAS_URL = "https://script.google.com/macros/s/AKfycbxzwm-NuZULK_iXCx5AVHYYzG372HkOAK1uhUSUrcgsJIjU1-bjrJApxVQ9f7Luv3yV/exec"
 
 [[kv_namespaces]]
 binding = "BRIEF_LOG"

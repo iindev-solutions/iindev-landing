@@ -1,4 +1,4 @@
-const WORKER_VERSION = '2026-12-17-kv';
+const WORKER_VERSION = '2026-12-18-gas-secret';
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const ALLOWED_BUDGETS = new Set(['до 15 000 ₽', '15-50 тыс', '50-100 тыс', 'не знаю', '']);
 const MAX_CONTACT_LENGTH = 200;
@@ -55,7 +55,7 @@ export default {
     const originAllowed = allowedOrigins.includes(origin);
 
     if (url.pathname === '/health') {
-      return new Response('ok ' + WORKER_VERSION, { status: 200, headers: { 'content-type': 'text/plain' } });
+      return new Response('ok ' + WORKER_VERSION + ' gas=' + (env.GAS_URL ? 'set' : 'missing'), { status: 200, headers: { 'content-type': 'text/plain' } });
     }
 
     if (request.method === 'OPTIONS') {

@@ -1,10 +1,8 @@
 ---
-import BaseLayout from '@layouts/BaseLayout.astro';
-import Work from '@components/sections/Work.astro';
+import AgentHomeLayout from '@layouts/AgentHomeLayout.astro';
+import WorkMini from '@components/sections/WorkMini.astro';
 import About from '@components/sections/About.astro';
 import Services from '@components/sections/Services.astro';
-import Process from '@components/sections/Process.astro';
-import LocalSeo from '@components/sections/LocalSeo.astro';
 import Faq from '@components/sections/Faq.astro';
 import Cta from '@components/sections/Cta.astro';
 import { homeFaq } from '@/data/faq';
@@ -19,7 +17,7 @@ const faqJsonLd = {
 };
 ---
 
-<BaseLayout jsonLd={faqJsonLd}>
+<AgentHomeLayout jsonLd={faqJsonLd}>
   <section class="hero" id="hero">
     <div class="hero-ambient">
       <div class="hero-orb hero-orb-1"></div>
@@ -56,30 +54,9 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <Work />
+  <WorkMini />
   <About />
   <Services />
-  <Process />
-  <LocalSeo />
   <Faq />
   <Cta />
-
-  <div id="heroLoader" slot="hero-loader" class="hero-loader" aria-hidden="true">
-    <div class="loader-word" id="loaderWord">
-      <span class="lc">i</span>
-      <span class="lc">i</span>
-      <span class="lc">n</span>
-      <span class="lc">d</span>
-      <span class="lw">i</span>
-      <span class="lw">i</span>
-      <span class="lw">n</span>
-      <span class="lw">d</span>
-      <span class="lw">a</span>
-      <span class="lv">e</span>
-      <span class="lv">v</span>
-    </div>
-    <div class="loader-bar">
-      <div class="loader-bar-fill"></div>
-    </div>
-  </div>
-</BaseLayout>
+</AgentHomeLayout>

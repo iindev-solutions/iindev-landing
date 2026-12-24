@@ -16,10 +16,13 @@ export const SITE = {
   },
 } as const;
 
-export const NAV = [
+export type NavItem = { href: string; label: string; reload?: boolean };
+
+export const NAV: NavItem[] = [
   { href: '/works/', label: 'Работы' },
   { href: '/about/', label: 'О нас' },
   { href: '/services/', label: 'Услуги' },
   { href: '/solutions/', label: 'Решения' },
   { href: '/contacts/', label: 'Контакты' },
-] as const;
+  { href: '/game/', label: 'Игра', reload: true },
+];

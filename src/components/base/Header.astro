@@ -12,8 +12,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       <div class="header-inner">
         <a href="/" data-astro-reload class="header-logo">iind<span class="ev">ev</span></a>
         <nav class="header-nav" aria-label="Основная навигация">
-          {NAV.map(({ href, label }) => (
-            <a href={href} class:list={['header-nav-link', { 'is-active': isActive(href) }]}>{label}</a>
+          {NAV.map((item) => (
+            <a href={item.href} data-astro-reload={item.reload ? true : undefined} class:list={['header-nav-link', { 'is-active': isActive(item.href) }]}>{item.label}</a>
           ))}
         </nav>
         <a href="/brief/" class="header-cta">Рассчитать проект</a>

@@ -18,8 +18,8 @@ import { NAV, SITE } from '@/consts';
     <div class="menu-panel-inner">
       <nav class="menu-nav">
         <a href="/" data-astro-reload class="menu-link">Главная</a>
-        {NAV.map(({ href, label }) => (
-          <a href={href} class="menu-link">{label}</a>
+        {NAV.map((item) => (
+          <a href={item.href} data-astro-reload={item.reload ? true : undefined} class="menu-link">{item.label}</a>
         ))}
       </nav>
     </div>

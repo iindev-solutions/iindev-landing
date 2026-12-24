@@ -286,8 +286,8 @@ body.menu-open .rv-hands {
   color: var(--paper);
   font: 500 10px/1.3 var(--mono);
   white-space: nowrap;
-  opacity: 0;
-  scale: 0.8;
+  opacity: 1;
+  scale: 1;
   transform-origin: 0 0;
   box-shadow: 0 1px 2px #0003;
   transition:
@@ -302,8 +302,13 @@ body.menu-open .rv-hands {
 
 .rv-hand.is-tag-left .rv-tag {
   left: auto;
-  right: 12px;
+  right: 30px;
   transform-origin: 100% 0;
+}
+
+.rv-hand.is-tag-up .rv-tag {
+  top: auto;
+  bottom: 13px;
 }
 
 .rv-hand .body {

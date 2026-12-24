@@ -35,6 +35,7 @@
   const GUIDE_FADE_DELAY = 600;
   const GUIDE_FULL_LIFETIME = 500;
   const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const APPLE_WEBKIT = navigator.vendor === "Apple Computer, Inc.";
   const root = document.documentElement;
   const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -416,95 +417,69 @@
   class TextTyper {
     constructor(element, mean = 50) {
       this.el = element;
-      this.nodes = [];
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) this.nodes.push(walker.currentNode);
+      this.originalMarkup = element.innerHTML;
       this.chars = Array.from(element.textContent ?? "");
       this.steps = typingSchedule(this.chars, mean, true);
       this.duration = this.steps.at(-1)?.t ?? 0;
-      this.untypedRange = null;
-      this.selectedRange = null;
+      this.els = [];
+      this.points = null;
+      this.shown = 0;
+      this.prepared = false;
       this.engine = null;
     }
 
     prepare(engine) {
       this.engine = engine;
-      if (!engine.untyped || !engine.selected) return;
-      if (!this.nodes.length) return;
-      this.untypedRange = document.createRange();
-      this.untypedRange.selectNodeContents(this.el);
-      this.selectedRange = document.createRange();
-      this.selectedRange.setStart(this.nodes[0], 0);
-      this.selectedRange.collapse(true);
-      engine.untyped.add(this.untypedRange);
-      engine.selected.add(this.selectedRange);
-      this.update(0);
-    }
-
-    locate(count) {
-      let remaining = count;
-      for (const node of this.nodes) {
-        if (remaining <= node.length) return [node, remaining];
-        remaining -= node.length;
+      if (!this.chars.length) return;
+      const walker = document.createTreeWalker(this.el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const node of nodes) {
+        const fragment = document.createDocumentFragment();
+        for (const character of Array.from(node.nodeValue ?? "")) {
+          const span = document.createElement("span");
+          span.className = "iv-char";
+          span.textContent = /\s/.test(character) ? " " : character;
+          fragment.append(span);
+          this.els.push(span);
+        }
+        node.replaceWith(fragment);
       }
-      const last = this.nodes.at(-1);
-      return [last, last?.length ?? 0];
+      this.prepared = true;
     }
 
     update(shown) {
-      if (!this.untypedRange || !this.selectedRange || !this.nodes.length)
-        return;
-      const total = this.chars.length;
-      const [endNode, endOffset] = this.locate(clamp(shown, 0, total));
-      const [lastNode, lastOffset] = this.locate(total);
-      if (shown <= 0) {
-        this.untypedRange.setStart(this.nodes[0], 0);
-        this.untypedRange.setEnd(lastNode, lastOffset);
-        this.selectedRange.setStart(this.nodes[0], 0);
-        this.selectedRange.setEnd(this.nodes[0], 0);
-        return;
+      if (!this.prepared) return;
+      const next = clamp(shown, 0, this.els.length);
+      const from = Math.min(this.shown, next);
+      const to = Math.max(this.shown, next);
+      for (let index = from; index < to; index += 1) {
+        this.els[index].classList.toggle("is-on", index < next);
       }
-      this.selectedRange.setStart(this.nodes[0], 0);
-      this.selectedRange.setEnd(endNode, endOffset);
-      this.untypedRange.setStart(endNode, endOffset);
-      this.untypedRange.setEnd(lastNode, lastOffset);
+      this.shown = next;
     }
 
     pointAt(count) {
-      if (!this.chars.length) return null;
-      const total = this.chars.length;
-      const index = clamp(count, 0, total);
-      const candidates = [];
-      for (let offset = 0; offset < total; offset += 1) {
-        if (index + offset < total) candidates.push([index + offset, false]);
-        if (index - offset - 1 >= 0) candidates.push([index - offset - 1, true]);
-      }
-      for (const [charIndex, isPrevious] of candidates) {
-        const [node, start] = this.locate(charIndex);
-        if (!node || start >= node.length) continue;
-        const range = document.createRange();
-        range.setStart(node, start);
-        range.setEnd(node, Math.min(node.length, start + 1));
-        const rect = range.getBoundingClientRect();
-        if (rect.width > 0 || rect.height > 0) {
+      if (!this.els.length) return null;
+      if (!this.points) {
+        this.points = this.els.map((span) => {
+          const rect = span.getBoundingClientRect();
           return {
-            x: (isPrevious ? rect.right : rect.left) + window.scrollX,
+            x: rect.left + window.scrollX,
             y: rect.top + rect.height / 2 + window.scrollY,
           };
-        }
+        });
       }
-      return null;
+      const point = this.points[clamp(count, 0, this.els.length - 1)];
+      return point ? { x: point.x, y: point.y } : null;
     }
 
     cleanup() {
-      if (this.untypedRange && this.engine?.untyped) {
-        this.engine.untyped.delete(this.untypedRange);
-      }
-      if (this.selectedRange && this.engine?.selected) {
-        this.engine.selected.delete(this.selectedRange);
-      }
-      this.untypedRange = null;
-      this.selectedRange = null;
+      if (this.prepared) this.el.innerHTML = this.originalMarkup;
+      this.els = [];
+      this.points = null;
+      this.prepared = false;
+      this.shown = 0;
     }
   }
 
@@ -993,7 +968,7 @@
     }
     if (paint) {
       paint.style.opacity = "1";
-      paint.style.clipPath = "inset(0 100% 100% 0)";
+      if (!APPLE_WEBKIT) paint.style.clipPath = "inset(0 100% 100% 0)";
     }
     const rect = docRect(element);
     const start = { x: rect.left - pad, y: rect.top - pad };
@@ -1030,7 +1005,7 @@
       ),
       700,
     );
-    const painting = paint
+    const painting = paint && !APPLE_WEBKIT
       ? () => {
           const progressX = clamp(
             (hand.pos.x - start.x) / Math.max(width, 1),
@@ -1059,7 +1034,7 @@
       box.destroy();
       return null;
     }
-    if (paint) paint.style.clipPath = "none";
+    if (paint && !APPLE_WEBKIT) paint.style.clipPath = "none";
     await sleep(70);
     hand.setDown(false);
     box.getRect = () => {

@@ -18,6 +18,15 @@
   color: transparent;
 }
 
+.iv-char {
+  visibility: hidden;
+}
+
+.iv-char.is-on {
+  visibility: visible;
+  background-color: rgba(13, 153, 255, 0.4);
+}
+
 ::highlight(iv-selected) {
   background-color: rgba(13, 153, 255, 0.4);
 }

@@ -1,19 +1,19 @@
 (() => {
   const NAMES = [
-    "Ada",
-    "Leo",
-    "Mia",
-    "Kai",
-    "Zoe",
-    "Max",
-    "Ivy",
-    "Sam",
-    "Noa",
-    "Eli",
-    "Rui",
-    "Tess",
-    "Jun",
-    "Oli",
+    "Кек",
+    "Лол",
+    "Жмых",
+    "Вован",
+    "Саня",
+    "Гигачад",
+    "Шрек",
+    "Бобр",
+    "Пельмень",
+    "Кабан",
+    "Сырник",
+    "Сигма",
+    "Скибиди",
+    "Капибара",
   ];
   const COLORS = [
     "blue",
@@ -28,23 +28,8 @@
     "olive",
     "maroon",
   ];
-  const ICONS = {
-    arrow: '<path class="body" d="M2 2L14 6.7L8.7 8.7L6.7 14Z"/>',
-    cross:
-      '<path class="rim" d="M8 2.5V13.5M2.5 8H13.5"/><circle class="rim" cx="8" cy="8" r="2.8"/><path class="ink" d="M8 2.5V13.5M2.5 8H13.5"/><circle class="ink" cx="8" cy="8" r="2.8"/>',
-    ibeam:
-      '<path class="rim" d="M6 2.5H10M6 13.5H10M8 2.5V13.5"/><path class="ink" d="M6 2.5H10M6 13.5H10M8 2.5V13.5"/>',
-    resize:
-      '<path class="rim" d="M4 4L12 12M4 4V7.5M4 4H7.5M12 12V8.5M12 12H8.5"/><path class="ink" d="M4 4L12 12M4 4V7.5M4 4H7.5M12 12V8.5M12 12H8.5"/>',
-    pen: '<path class="body" d="M2 14L3.3 10L10.6 2.7L13.3 5.4L6 12.7Z"/>',
-  };
-  const HOTSPOTS = {
-    arrow: { x: 2, y: 2 },
-    cross: { x: 8, y: 8 },
-    ibeam: { x: 8, y: 8 },
-    resize: { x: 8, y: 8 },
-    pen: { x: 2, y: 14 },
-  };
+  const POINTER_ICON = '<path class="body" d="M2 2L14 6.7L8.7 8.7L6.7 14Z"/>';
+  const POINTER_HOTSPOT = { x: 2, y: 2 };
   const DEFAULT_ANGLE = Math.atan2(-1, -1);
   const SPEED = 0.52;
   const GUIDE_FADE_DELAY = 600;
@@ -195,7 +180,7 @@
       this.pos = { x: -120, y: -120 };
       this.at = { at: { ...this.pos } };
       this.heading = DEFAULT_ANGLE;
-      this.tool = null;
+      this.tool = "arrow";
       this.down = false;
       this.aim = false;
       this.visible = false;
@@ -206,27 +191,23 @@
       this.el.dataset.tool = "arrow";
       this.icon = document.createElement("span");
       this.icon.className = "rv-icon";
+      this.icon.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${POINTER_ICON}</svg>`;
+      this.icon.style.transformOrigin = `${POINTER_HOTSPOT.x}px ${POINTER_HOTSPOT.y}px`;
       this.tag = document.createElement("span");
       this.tag.className = "rv-tag";
       this.tag.textContent = this.name;
       this.tag.style.rotate = `${(Math.random() - 0.5) * 9}deg`;
       this.el.append(this.icon, this.tag);
       rootElement.append(this.el);
-      this.setTool("arrow");
       this.hide();
     }
 
-    setTool(tool) {
-      if (tool === this.tool) return;
-      this.tool = tool;
-      this.el.dataset.tool = tool;
-      this.icon.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[tool]}</svg>`;
-      const hot = HOTSPOTS[tool];
-      this.icon.style.transformOrigin = `${hot.x}px ${hot.y}px`;
+    setTool() {
+      this.tool = "arrow";
+      this.el.dataset.tool = "arrow";
     }
 
     place(point) {
-      const tool = this.tool ?? "arrow";
       const dx = point.x - this.pos.x;
       const dy = point.y - this.pos.y;
       if (!this.aim) this.heading = DEFAULT_ANGLE;
@@ -239,13 +220,19 @@
           ) * 0.25;
       }
       this.pos = { x: point.x, y: point.y };
-      const hot = HOTSPOTS[tool];
-      const rotation = tool === "arrow" ? this.heading - DEFAULT_ANGLE : 0;
-      this.el.style.transform = `translate(${point.x - hot.x}px, ${point.y - hot.y}px)`;
+      const rotation = this.heading - DEFAULT_ANGLE;
+      this.el.style.transform = `translate(${point.x - POINTER_HOTSPOT.x}px, ${point.y - POINTER_HOTSPOT.y}px)`;
       this.icon.style.rotate = rotation ? `${rotation}rad` : "";
+      if (!this.tagWidth) {
+        this.tagWidth = this.tag.offsetWidth || this.name.length * 7 + 16;
+      }
+      const useLeftTag =
+        point.x + this.tagWidth + 18 > window.innerWidth &&
+        point.x >= this.tagWidth + 24;
+      this.el.classList.toggle("is-tag-left", useLeftTag);
       this.el.classList.toggle(
-        "is-tag-left",
-        point.x + 80 > window.innerWidth - 8,
+        "is-tag-up",
+        point.y + 34 > window.innerHeight,
       );
     }
 
@@ -1164,18 +1151,18 @@
     header.style.transition = "none";
     header.style.opacity = "0";
     header.style.transform = "translateY(0)";
-    const ada = engine.hand("Ada");
-    const leo = engine.hand("Leo");
-    const mia = engine.hand("Mia");
-    const kai = engine.hand("Kai");
-    const zoe = engine.hand("Zoe");
-    const max = engine.hand("Max");
-    const olli = engine.hand("Oli");
-    const jun = engine.hand("Jun");
-    const ivy = engine.hand("Ivy");
-    const tess = engine.hand("Tess");
-    const sam = engine.hand("Sam");
-    const factAgents = ["Noa", "Eli", "Rui"].map((name) => engine.hand(name));
+    const ada = engine.hand("Кек");
+    const leo = engine.hand("Лол");
+    const mia = engine.hand("Жмых");
+    const kai = engine.hand("Вован");
+    const zoe = engine.hand("Саня");
+    const max = engine.hand("Гигачад");
+    const olli = engine.hand("Капибара");
+    const jun = engine.hand("Скибиди");
+    const ivy = engine.hand("Шрек");
+    const tess = engine.hand("Сигма");
+    const sam = engine.hand("Бобр");
+    const factAgents = ["Пельмень", "Кабан", "Сырник"].map((name) => engine.hand(name));
     heroOrbs.forEach((orb, index) => {
       engine.animate(
         orb,
@@ -1458,7 +1445,7 @@
     tasks.push(
       (async () => {
         const box = await dragFrameBegin(
-          engine.hand("Leo"),
+          engine.hand("Лол"),
           section,
           live,
           { delay: 220, pad: 0, paint: cover },
@@ -1476,7 +1463,7 @@
       })(),
     );
     tasks.push(
-      typeWithHand(engine.hand("Mia"), title, live, {
+      typeWithHand(engine.hand("Жмых"), title, live, {
         delay: 940,
         mean: 48,
         hold: 620,
@@ -1484,14 +1471,14 @@
       }),
     );
     tasks.push(
-      typeWithHand(engine.hand("Sam"), lead, live, {
+      typeWithHand(engine.hand("Бобр"), lead, live, {
         delay: 1780,
         mean: 40,
         hold: 480,
         frame: false,
       }),
     );
-    tasks.push(frameMiniButton(engine.hand("Kai"), actions, live, 2320, 620, actions));
+    tasks.push(frameMiniButton(engine.hand("Вован"), actions, live, 2320, 620, actions));
     await Promise.all(tasks);
     return live();
   }
@@ -1522,7 +1509,7 @@
     tasks.push(
       (async () => {
         const box = await dragFrameBegin(
-          engine.hand("Zoe"),
+          engine.hand("Саня"),
           section,
           live,
           { delay: 330, pad: 0, paint: cover },
@@ -1538,7 +1525,7 @@
     tasks.push(
       (async () => {
         const box = await dragFrameBegin(
-          engine.hand("Eli"),
+          engine.hand("Кабан"),
           content,
           live,
           { delay: 1420, pad: 0, paint: surface },
@@ -1552,7 +1539,7 @@
     tasks.push(
       (async () => {
         const box = await dragFrameBegin(
-          engine.hand("Oli"),
+          engine.hand("Капибара"),
           photo,
           live,
           { delay: 1540, pad: 0, paint: photo },
@@ -1568,7 +1555,7 @@
       })(),
     );
     tasks.push(
-      typeWithHand(engine.hand("Ivy"), title, live, {
+      typeWithHand(engine.hand("Шрек"), title, live, {
         delay: 1020,
         mean: 48,
         hold: 620,
@@ -1576,20 +1563,21 @@
       }),
     );
     tasks.push(
-      typeWithHand(engine.hand("Noa"), quote, live, {
+      typeWithHand(engine.hand("Пельмень"), quote, live, {
         delay: 1680,
         mean: 42,
         hold: 480,
         frame: false,
       }),
     );
-    tasks.push(frameMiniButton(engine.hand("Max"), actions, live, 2450, 620, actions));
+    tasks.push(frameMiniButton(engine.hand("Гигачад"), actions, live, 2450, 620, actions));
     await Promise.all(tasks);
     return live();
   }
 
   async function runWorks() {
     const generation = engine.begin(restoreWorks);
+    root.classList.add("iv-js");
     const live = () => engine.isLive(generation);
     await Promise.all(
       workImages.map((image) =>
@@ -1600,7 +1588,7 @@
     const tasks = [];
     if (workTitle) {
       tasks.push(
-        typeWithHand(engine.hand("Ada"), workTitle, live, {
+        typeWithHand(engine.hand("Кек"), workTitle, live, {
           delay: 100,
           mean: 55,
           hold: 600,
@@ -1614,7 +1602,7 @@
           await sleep(180);
           if (!live()) return false;
           return clickAt(
-            engine.hand("Oli"),
+            engine.hand("Капибара"),
             centerOf(workLabel),
             live,
             "arrow",
@@ -1632,7 +1620,7 @@
       const edgeRight = wr.right - parseFloat(style.paddingRight || "0");
       const titleRect = docRect(workTitle);
       tasks.push(
-        drawGuide(engine.hand("Rui"), live, {
+        drawGuide(engine.hand("Сырник"), live, {
           x: edgeLeft,
           from: { x: edgeLeft, y: workVisible.top },
           to: { x: edgeLeft, y: workVisible.bottom },
@@ -1640,7 +1628,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Tess"), live, {
+        drawGuide(engine.hand("Сигма"), live, {
           x: edgeRight,
           from: { x: edgeRight, y: workVisible.top },
           to: { x: edgeRight, y: workVisible.bottom },
@@ -1648,7 +1636,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Jun"), live, {
+        drawGuide(engine.hand("Скибиди"), live, {
           across: true,
           y: titleRect.top,
           from: { x: workVisible.left, y: titleRect.top },
@@ -1663,7 +1651,7 @@
       tasks.push(
         (async () => {
           const box = await dragFrameBegin(
-            engine.hand("Zoe"),
+            engine.hand("Саня"),
             workMore,
             live,
             { delay: 1960, pad: 3, paint: workMore },
@@ -1683,6 +1671,8 @@
     if (live()) {
       workComplete = true;
       checkAboutTrigger();
+      checkServicesTrigger();
+      checkTailSections();
     }
   }
 
@@ -1721,7 +1711,7 @@
       const visible = visibleRect(about);
       const titleTop = docRect(aboutTitle).top;
       tasks.push(
-        drawGuide(engine.hand("Rui"), live, {
+        drawGuide(engine.hand("Сырник"), live, {
           x: contentLeft,
           from: { x: contentLeft, y: visible.top },
           to: { x: contentLeft, y: visible.bottom },
@@ -1729,7 +1719,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Tess"), live, {
+        drawGuide(engine.hand("Сигма"), live, {
           x: contentRight,
           from: { x: contentRight, y: visible.top },
           to: { x: contentRight, y: visible.bottom },
@@ -1737,7 +1727,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Jun"), live, {
+        drawGuide(engine.hand("Скибиди"), live, {
           across: true,
           y: titleTop,
           from: { x: visible.left, y: titleTop },
@@ -1748,7 +1738,7 @@
     }
     if (aboutLines[0]) {
       tasks.push(
-        typeWithHand(engine.hand("Ada"), aboutLines[0], live, {
+        typeWithHand(engine.hand("Кек"), aboutLines[0], live, {
           delay: 150,
           mean: 52,
           hold: 600,
@@ -1757,7 +1747,7 @@
     }
     if (aboutLines[1]) {
       tasks.push(
-        typeWithHand(engine.hand("Leo"), aboutLines[1], live, {
+        typeWithHand(engine.hand("Лол"), aboutLines[1], live, {
           delay: 270,
           mean: 52,
           hold: 620,
@@ -1770,7 +1760,7 @@
       tasks.push(
         (async () => {
           const box = await dragFrameBegin(
-            engine.hand("Eli"),
+            engine.hand("Кабан"),
             aboutMore,
             live,
             { delay: 1980, pad: 3, paint: aboutMore },
@@ -1783,13 +1773,13 @@
       );
     }
     const cardAssignments = [
-      ["Mia", 280],
-      ["Kai", 540],
-      ["Zoe", 800],
-      ["Max", 1060],
+      ["Жмых", 280],
+      ["Вован", 540],
+      ["Саня", 800],
+      ["Гигачад", 1060],
     ];
     aboutStats.forEach((card, index) => {
-      const [name, delay] = cardAssignments[index] || ["Sam", 1060 + index * 220];
+      const [name, delay] = cardAssignments[index] || ["Бобр", 1060 + index * 220];
       tasks.push(
         (async () => {
           const box = await dragFrameBegin(
@@ -1855,7 +1845,7 @@
       const visible = visibleRect(services);
       const titleTop = docRect(services.querySelector(".services-title")).top;
       tasks.push(
-        drawGuide(engine.hand("Rui"), live, {
+        drawGuide(engine.hand("Сырник"), live, {
           x: left,
           from: { x: left, y: visible.top },
           to: { x: left, y: visible.bottom },
@@ -1863,7 +1853,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Tess"), live, {
+        drawGuide(engine.hand("Сигма"), live, {
           x: right,
           from: { x: right, y: visible.top },
           to: { x: right, y: visible.bottom },
@@ -1871,7 +1861,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Jun"), live, {
+        drawGuide(engine.hand("Скибиди"), live, {
           across: true,
           y: titleTop,
           from: { x: visible.left, y: titleTop },
@@ -1883,7 +1873,7 @@
     if (servicesLabel) fadeUp(servicesLabel, 90, 480, 10);
     if (servicesLines[0]) {
       tasks.push(
-        typeWithHand(engine.hand("Ada"), servicesLines[0], live, {
+        typeWithHand(engine.hand("Кек"), servicesLines[0], live, {
           delay: 140,
           mean: 50,
           hold: 600,
@@ -1892,7 +1882,7 @@
     }
     if (servicesLines[1]) {
       tasks.push(
-        typeWithHand(engine.hand("Leo"), servicesLines[1], live, {
+        typeWithHand(engine.hand("Лол"), servicesLines[1], live, {
           delay: 250,
           mean: 50,
           hold: 600,
@@ -1900,16 +1890,16 @@
       );
     }
     const cardPlan = [
-      ["Mia", "Sam", 480],
-      ["Kai", "Ivy", 840],
-      ["Zoe", "Noa", 1200],
-      ["Max", "Oli", 1560],
+      ["Жмых", "Бобр", 480],
+      ["Вован", "Шрек", 840],
+      ["Саня", "Пельмень", 1200],
+      ["Гигачад", "Капибара", 1560],
     ];
     const showCardLink = serviceLinksQuery.matches;
     servicesCards.forEach((card, index) => {
       const [frameName, typeName, delay] = cardPlan[index] || [
-        "Mia",
-        "Sam",
+        "Жмых",
+        "Бобр",
         480 + index * 360,
       ];
       tasks.push(
@@ -1990,7 +1980,7 @@
       const visible = visibleRect(faqSection);
       const titleTop = docRect(faqTitle).top;
       tasks.push(
-        drawGuide(engine.hand("Rui"), live, {
+        drawGuide(engine.hand("Сырник"), live, {
           x: left,
           from: { x: left, y: visible.top },
           to: { x: left, y: visible.bottom },
@@ -1998,7 +1988,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Tess"), live, {
+        drawGuide(engine.hand("Сигма"), live, {
           x: right,
           from: { x: right, y: visible.top },
           to: { x: right, y: visible.bottom },
@@ -2006,7 +1996,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Jun"), live, {
+        drawGuide(engine.hand("Скибиди"), live, {
           across: true,
           y: titleTop,
           from: { x: visible.left, y: titleTop },
@@ -2018,7 +2008,7 @@
     if (faqLabel) fadeUp(faqLabel, 70, 460, 8);
     if (faqTitle) {
       tasks.push(
-        typeWithHand(engine.hand("Ada"), faqTitle, live, {
+        typeWithHand(engine.hand("Кек"), faqTitle, live, {
           delay: 110,
           mean: 52,
           hold: 600,
@@ -2027,15 +2017,15 @@
     }
     if (faqNote) fadeUp(faqNote, 980, 480, 12);
     const plan = [
-      ["Mia", 280],
-      ["Kai", 430],
-      ["Zoe", 580],
-      ["Max", 730],
-      ["Sam", 880],
-      ["Ivy", 1030],
+      ["Жмых", 280],
+      ["Вован", 430],
+      ["Саня", 580],
+      ["Гигачад", 730],
+      ["Бобр", 880],
+      ["Шрек", 1030],
     ];
     faqItems.forEach((item, index) => {
-      const [name, delay] = plan[index] || ["Mia", 280 + index * 150];
+      const [name, delay] = plan[index] || ["Жмых", 280 + index * 150];
       tasks.push(
         (async () => {
           const box = await dragFrameBegin(
@@ -2094,7 +2084,7 @@
       const visible = visibleRect(ctaSection);
       const titleTop = docRect(ctaSection.querySelector(".cta-title")).top;
       tasks.push(
-        drawGuide(engine.hand("Rui"), live, {
+        drawGuide(engine.hand("Сырник"), live, {
           x: left,
           from: { x: left, y: visible.top },
           to: { x: left, y: visible.bottom },
@@ -2102,7 +2092,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Tess"), live, {
+        drawGuide(engine.hand("Сигма"), live, {
           x: right,
           from: { x: right, y: visible.top },
           to: { x: right, y: visible.bottom },
@@ -2110,7 +2100,7 @@
         }),
       );
       tasks.push(
-        drawGuide(engine.hand("Sam"), live, {
+        drawGuide(engine.hand("Бобр"), live, {
           across: true,
           y: titleTop,
           from: { x: visible.left, y: titleTop },
@@ -2121,7 +2111,7 @@
     }
     if (ctaLines[0]) {
       tasks.push(
-        typeWithHand(engine.hand("Ada"), ctaLines[0], live, {
+        typeWithHand(engine.hand("Кек"), ctaLines[0], live, {
           delay: 130,
           mean: 50,
           hold: 600,
@@ -2130,7 +2120,7 @@
     }
     if (ctaLines[1]) {
       tasks.push(
-        typeWithHand(engine.hand("Leo"), ctaLines[1], live, {
+        typeWithHand(engine.hand("Лол"), ctaLines[1], live, {
           delay: 250,
           mean: 50,
           hold: 600,
@@ -2153,8 +2143,8 @@
         box.fade();
         return live();
       })();
-    if (primary) tasks.push(frameButton(engine.hand("Kai"), primary, 1900, 640));
-    if (ghost) tasks.push(frameButton(engine.hand("Ivy"), ghost, 2060, 640));
+    if (primary) tasks.push(frameButton(engine.hand("Вован"), primary, 1900, 640));
+    if (ghost) tasks.push(frameButton(engine.hand("Шрек"), ghost, 2060, 640));
     await Promise.all(tasks);
     if (!live()) return;
     await sleep(220);
@@ -2374,15 +2364,32 @@
     }
   }
 
+  function resetSectionsAfterWork() {
+    aboutStarted = false;
+    aboutComplete = false;
+    servicesStarted = false;
+    servicesComplete = false;
+    tailSections.forEach((section) => {
+      section.started = false;
+      section.complete = false;
+    });
+    root.classList.add(
+      "iv-about-js",
+      "iv-services-js",
+      ...tailSections.map((section) => section.className),
+    );
+  }
+
   function checkWorkTrigger() {
     if (workStarted || reduceQuery.matches || !pagePrepared) return;
     if (window.scrollY < 120) return;
     const rect = work.getBoundingClientRect();
-    if (rect.bottom <= 0 || rect.top < -window.innerHeight * 0.3) {
-      workStarted = true;
-      workComplete = true;
-      engine.cancel();
-      restoreWorks();
+    if (rect.bottom <= 0) {
+      if (!workComplete) {
+        workComplete = true;
+        engine.cancel();
+        restoreWorks();
+      }
       return;
     }
     if (rect.top < window.innerHeight * 0.28) {
@@ -2397,8 +2404,11 @@
         }
         return;
       }
+      const replay = workComplete;
       workStarted = true;
+      workComplete = false;
       runWorks();
+      if (replay) resetSectionsAfterWork();
     }
   }
 
@@ -2462,17 +2472,6 @@
     ) {
       engine.cancel();
       heroComplete = true;
-    }
-    if (workStarted && !workComplete) {
-      const workRect = work.getBoundingClientRect();
-      if (
-        workRect.bottom <= 0 ||
-        workRect.top >= window.innerHeight ||
-        workRect.top < -window.innerHeight * 0.3
-      ) {
-        engine.cancel();
-        workComplete = true;
-      }
     }
     if (aboutStarted && !aboutComplete) {
       const aboutRect = about?.getBoundingClientRect();

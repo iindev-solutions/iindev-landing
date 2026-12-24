@@ -181,6 +181,7 @@
       this.at = { at: { ...this.pos } };
       this.heading = DEFAULT_ANGLE;
       this.tool = "arrow";
+      this.lastActive = performance.now();
       this.down = false;
       this.aim = false;
       this.visible = false;
@@ -208,6 +209,7 @@
     }
 
     place(point) {
+      this.lastActive = performance.now();
       const dx = point.x - this.pos.x;
       const dy = point.y - this.pos.y;
       if (!this.aim) this.heading = DEFAULT_ANGLE;
@@ -238,6 +240,7 @@
 
     setDown(down) {
       if (this.down === down) return;
+      this.lastActive = performance.now();
       this.down = down;
       this.el.classList.toggle("is-down", down);
     }
@@ -669,6 +672,15 @@
     clearGuides() {
       this.guides.forEach((guide) => guide.remove());
       this.guides.clear();
+    }
+
+    sweepIdleHands() {
+      const now = performance.now();
+      this.hands.forEach((hand) => {
+        if (!hand.visible || hand.down) return;
+        if (now - hand.lastActive < 1000) return;
+        this.flyAway(hand, this.generation);
+      });
     }
 
     flyAway(hand, generation) {
@@ -1248,18 +1260,20 @@
     );
     if (heroFacts.length) {
       heroFacts.forEach((item, index) => {
-        tasks.push(async () => {
-          const delay = 1120 + index * 130;
-          await sleep(delay);
-          if (!live()) return false;
-          return clickAt(
-            factAgents[index % factAgents.length],
-            centerOf(item),
-            live,
-            "arrow",
-            90,
-          );
-        });
+        tasks.push(
+          (async () => {
+            const delay = 1120 + index * 130;
+            await sleep(delay);
+            if (!live()) return false;
+            return clickAt(
+              factAgents[index % factAgents.length],
+              centerOf(item),
+              live,
+              "arrow",
+              90,
+            );
+          })(),
+        );
       });
     }
     if (primaryButton) {
@@ -2548,6 +2562,7 @@
     );
     startSuffixCycle();
     window.addEventListener("scroll", onPageScroll, { passive: true });
+    window.setInterval(() => engine.sweepIdleHands(), 250);
     Promise.race([document.fonts.ready, sleep(1100)]).then(() => {
       if (reduceQuery.matches) return;
       pagePrepared = true;
